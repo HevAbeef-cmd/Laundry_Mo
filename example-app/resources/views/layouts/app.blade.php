@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- MANDATORY: Declare support for both light and dark themes (from visual-design/dark-mode.md) -->
+    <meta name="color-scheme" content="light dark">
+    <title>@yield('title', 'Dashboard') - {{ \App\Models\Setting::get('shop_name', 'Laundry man') }}</title>
+
+    <!-- Bootstrap 5 CSS (Base reset & grid) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* ==========================================================================
+           MODERN WEB GUIDANCE THEME & DESIGN TOKENS
+           Compliant with: visual-design/dark-mode.md, visual-design/typography.md,
+           forms/forms.md, ui-components/dialog.md, visual-design/customize-scrollbar.md
+           ========================================================================== */
+
+        :root {
+            /* MANDATORY: Apply color-scheme to :root for viewport-wide theming */
+            color-scheme: light dark;
+
+            /* Monochrome Black & White Palette (Light Mode) */
+            --bg-canvas-light: #fafafa;
+            --bg-surface-light: #ffffff;
+            --bg-surface-elevated-light: #f4f4f5;
+            --border-subtle-light: #e4e4e7;
+            --border-strong-light: #a1a1aa;
+            --text-main-light: #09090b;
+            --text-muted-light: #52525b;
+
+            /* Primary CTA: Ink Black on Light */
+            --brand-primary-light: #09090b;
+            --brand-primary-text-light: #ffffff;
+            --brand-primary-hover-light: #27272a;
+
+            /* Reversed Monochrome Palette (Dark Mode) */
+            --bg-canvas-dark: #09090b;
+            --bg-surface-dark: #111114;
+            --bg-surface-elevated-dark: #1c1c21;
+            --border-subtle-dark: #27272a;
+            --border-strong-dark: #52525b;
+            --text-main-dark: #fafafa;
+            --text-muted-dark: #a1a1aa;
+
+            /* Primary CTA: Crisp White on Dark (Reversed) */
+            --brand-primary-dark: #fafafa;
+            --brand-primary-text-dark: #09090b;
+            --brand-primary-hover-dark: #e4e4e7;
+
+            /* Subtle Hints of Color (Accents & Semantic States) */
+            --accent-hint-light: #0284c7;
+            --accent-hint-dark: #38bdf8;
+
+            --color-success-light: #16a34a;
+            --color-success-dark: #4ade80;
+            --color-warning-light: #d97706;
+            --color-warning-dark: #fbbf24;
+            --color-danger-light: #dc2626;
+            --color-danger-dark: #f87171;
+
+            /* Dynamic Tokens with fallback */
+            --bg-canvas: var(--bg-canvas-light);
+            --bg-surface: var(--bg-surface-light);
+            --bg-surface-elevated: var(--bg-surface-elevated-light);
+            --border-subtle: var(--border-subtle-light);
+            --border-strong: var(--border-strong-light);
+            --text-main: var(--text-main-light);
+            --text-muted: var(--text-muted-light);
+            --brand-primary: var(--brand-primary-light);
+            --brand-primary-text: var(--brand-primary-text-light);
+            --brand-primary-hover: var(--brand-primary-hover-light);
+            --accent-hint: var(--accent-hint-light);
+            --color-success: var(--color-success-light);
+            --color-warning: var(--color-warning-light);
+            --color-danger: var(--color-danger-light);
+
+            /* Modern light-dark() CSS function where supported */
+            @supports (color: light-dark(black, white)) {
+                --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+                --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+                --bg-surface-elevated: light-dark(var(--bg-surface-elevated-light), var(--bg-surface-elevated-dark));
+                --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+                --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+                --text-main: light-dark(var(--text-main-light), var(--text-main-dark));
+                --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+                --brand-primary: light-dark(var(--brand-primary-light), var(--brand-primary-dark));
+                --brand-primary-text: light-dark(var(--brand-primary-text-light), var(--brand-primary-text-dark));
+                --brand-primary-hover: light-dark(var(--brand-primary-hover-light), var(--brand-primary-hover-dark));
+                --accent-hint: light-dark(var(--accent-hint-light), var(--accent-hint-dark));
+                --color-success: light-dark(var(--color-success-light), var(--color-success-dark));
+                --color-warning: light-dark(var(--color-warning-light), var(--color-warning-dark));
+                --color-danger: light-dark(var(--color-danger-light), var(--color-danger-dark));
+            }
+
+            /* Native Form Controls Accent & Scrollbars */
+            accent-color: var(--accent-hint);
+            --scrollbar-thumb: light-dark(#a1a1aa, #3f3f46);
+            --scrollbar-track: light-dark(#f4f4f5, #09090b);
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+            scrollbar-width: thin;
+        }
+
+        /* Fallback for system dark mode without light-dark support */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-canvas: var(--bg-canvas-dark);
+                --bg-surface: var(--bg-surface-dark);
+                --bg-surface-elevated: var(--bg-surface-elevated-dark);
+                --border-subtle: var(--border-subtle-dark);
+                --border-strong: var(--border-strong-dark);
+                --text-main: var(--text-main-dark);
+                --text-muted: var(--text-muted-dark);
+                --brand-primary: var(--brand-primary-dark);
+                --brand-primary-text: var(--brand-primary-text-dark);
+                --brand-primary-hover: var(--brand-primary-hover-dark);
+                --accent-hint: var(--accent-hint-dark);
+                --color-success: var(--color-success-dark);
+                --color-warning: var(--color-warning-dark);
+                --color-danger: var(--color-danger-dark);
+            }
+        }
+
+        /* Manual Theme Overrides */
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-canvas: var(--bg-canvas-light);
+            --bg-surface: var(--bg-surface-light);
+            --bg-surface-elevated: var(--bg-surface-elevated-light);
+            --border-subtle: var(--border-subtle-light);
+            --border-strong: var(--border-strong-light);
+            --text-main: var(--text-main-light);
+            --text-muted: var(--text-muted-light);
+            --brand-primary: var(--brand-primary-light);
+            --brand-primary-text: var(--brand-primary-text-light);
+            --brand-primary-hover: var(--brand-primary-hover-light);
+            --accent-hint: var(--accent-hint-light);
+            --color-success: var(--color-success-light);
+            --color-warning: var(--color-warning-light);
+            --color-danger: var(--color-danger-light);
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-canvas: var(--bg-canvas-dark);
+            --bg-surface: var(--bg-surface-dark);
+            --bg-surface-elevated: var(--bg-surface-elevated-dark);
+            --border-subtle: var(--border-subtle-dark);
+            --border-strong: var(--border-strong-dark);
+            --text-main: var(--text-main-dark);
+            --text-muted: var(--text-muted-dark);
+            --brand-primary: var(--brand-primary-dark);
+            --brand-primary-text: var(--brand-primary-text-dark);
+            --brand-primary-hover: var(--brand-primary-hover-dark);
+            --accent-hint: var(--accent-hint-dark);
+            --color-success: var(--color-success-dark);
+            --color-warning: var(--color-warning-dark);
+            --color-danger: var(--color-danger-dark);
+        }
+
+        /* Forced Colors Mode Support (visual-design/color.md) */
+        @media (forced-colors: active) {
+            :root, [data-theme="light"], [data-theme="dark"] {
+                --bg-canvas: Canvas;
+                --bg-surface: Canvas;
+                --bg-surface-elevated: Canvas;
+                --border-subtle: ButtonBorder;
+                --border-strong: ButtonBorder;
+                --text-main: CanvasText;
+                --text-muted: GrayText;
+                --brand-primary: Highlight;
+                --brand-primary-text: HighlightText;
+                --accent-hint: Highlight;
+            }
+        }
+
+        /* Bootstrap Monochrome Theme Alignments (Reduces default Bootstrap blue) */
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        .text-primary {
+            color: var(--text-main) !important;
+        }
+        .bg-primary {
+            background-color: var(--brand-primary) !important;
+            color: var(--brand-primary-text) !important;
+        }
+        .bg-primary-subtle {
+            background-color: var(--bg-surface-elevated) !important;
+            color: var(--text-main) !important;
+        }
+        .border-primary {
+            border-color: var(--border-strong) !important;
+        }
+        .nav-pills .nav-link.active {
+            background-color: var(--brand-primary) !important;
+            color: var(--brand-primary-text) !important;
+            box-shadow: none;
+        }
+        .btn-link {
+            color: var(--text-main);
+        }
+        .btn-link:hover {
+            color: var(--accent-hint);
+        }
+        .bg-light {
+            background-color: var(--bg-surface-elevated) !important;
+            color: var(--text-main) !important;
+        }
+        .border, .border-top, .border-bottom, .border-start, .border-end {
+            border-color: var(--border-subtle) !important;
+        }
+        /* Monochrome Pagination */
+        .pagination .page-link {
+            background-color: var(--bg-surface);
+            border-color: var(--border-subtle);
+            color: var(--text-main);
+        }
+        .pagination .page-link:hover {
+            background-color: var(--bg-surface-elevated);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary-text);
+        }
+        .pagination .page-item.disabled .page-link {
+            background-color: var(--bg-canvas);
+            border-color: var(--border-subtle);
+            color: var(--text-muted);
+        }
+
+        /* Typography (visual-design/typography.md) */
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5; /* Unitless line-height */
+            text-align: start;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            overflow-wrap: break-word;
+        }
+
+        h1, h2, h3, h4, h5, h6, th, .h1, .h2, .h3, .h4, .h5, .h6 {
+            color: var(--text-main);
+            text-wrap: balance; /* Balanced headlines */
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        p, .lead {
+            text-wrap: pretty; /* Prevents typographic orphans */
+        }
+
+        /* Modern Navigation Bar */
+        .app-navbar {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            backdrop-filter: blur(8px);
+        }
+
+        .navbar-brand {
+            color: var(--text-main) !important;
+            font-weight: 900;
+            font-size: 1.55rem;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .navbar-brand i {
+            color: var(--accent-hint);
+        }
+
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-weight: 500;
+            padding: 0.5rem 0.85rem !important;
+            border-radius: 0.5rem;
+            transition: all 0.15s ease;
+        }
+        .nav-link:hover {
+            color: var(--text-main) !important;
+            background-color: var(--bg-surface-elevated);
+        }
+        .nav-link.active {
+            color: var(--text-main) !important;
+            background-color: var(--bg-surface-elevated);
+            font-weight: 600;
+            box-shadow: inset 0 -2px 0 var(--accent-hint);
+        }
+
+        /* Cards (ui-components/card.md) */
+        article.card, .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            color: var(--text-main);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+        }
+
+        .card-footer {
+            background-color: transparent;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* Modern Form Styling & Validation (forms/forms.md) */
+        label {
+            color: var(--text-main);
+            font-weight: 600;
+            margin-block-end: 0.35rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control, .form-select {
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-strong);
+            border-radius: 0.5rem;
+            min-height: 48px; /* 48px touch target */
+            font-size: max(1rem, 1em); /* Prevents iOS auto-zoom */
+            padding: 0.65rem 0.85rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border-color: var(--accent-hint);
+            box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-hint) 22%, transparent);
+            outline: none;
+        }
+
+        /* Non-intrusive validation using :user-invalid */
+        .form-control:user-invalid {
+            border-color: var(--color-danger);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+        }
+
+        .input-group-text {
+            background-color: var(--bg-surface-elevated);
+            border-color: var(--border-strong);
+            color: var(--text-muted);
+        }
+
+        /* Tables */
+        .table {
+            color: var(--text-main);
+            border-color: var(--border-subtle);
+        }
+        .table > :not(caption) > * > * {
+            background-color: transparent;
+            color: var(--text-main);
+            border-bottom-color: var(--border-subtle);
+            padding: 0.85rem 1rem;
+        }
+        .table-hover tbody tr:hover td {
+            background-color: var(--bg-surface-elevated);
+        }
+        .table-light, thead.table-light th {
+            background-color: var(--bg-surface-elevated) !important;
+            color: var(--text-muted) !important;
+            border-bottom-color: var(--border-subtle) !important;
+            font-size: 0.825rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Native HTML5 <dialog> Styling (ui-components/dialog.md) */
+        dialog:modal {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.875rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            max-width: min(90vw, 540px);
+            width: 100%;
+            overscroll-behavior: contain; /* MANDATORY: stops scroll chaining to page */
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            overflow: hidden; /* MANDATORY: prevents scroll leakage */
+            overscroll-behavior: contain;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            padding: 0.4em 0.7em;
+            border-radius: 0.375rem;
+        }
+
+        /* Search Element wrapper */
+        search {
+            display: block;
+        }
+
+        /* Dark mode dropdown menu */
+        .dropdown-menu {
+            background-color: var(--bg-surface);
+            border-color: var(--border-subtle);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+        }
+        .dropdown-item {
+            color: var(--text-main);
+        }
+        .dropdown-item:hover {
+            background-color: var(--bg-surface-elevated);
+            color: var(--brand-primary);
+        }
+
+        /* ==========================================================================
+           LAWS OF UX & MODERN INTERACTION SYSTEM
+           - Snappy Timing: 110ms transitions with spring physics easing
+           - Exaggerated Feedback: Noticeable hover lift, bloom shadow, scale 0.93 active, icon scale & tilt
+           - Overall Appeal: Polished borders, glowing shadows, modern geometry
+           - Fitts's Law: Generous touch targets (min 42px desktop, 48px touch), extended hit areas
+           - Hick's Law: Distinct primary vs secondary visual hierarchy to prevent decision fatigue
+           - Miller's Law: Visual chunking in button groups, action bars, and status tabs
+           - Doherty Threshold: Instant sub-50ms sensory response + form submission feedback state
+           - Postel's Law: Forgiving hit areas, accessible focus-visible rings for keyboard/touch
+           - Jakob's Law: Standardized action locations, familiar icons and dismissal patterns
+           - Frequency of Use: Prominent high-contrast styling for primary repetitive tasks (New Order)
+           ========================================================================== */
+
+        :root {
+            --btn-timing-snappy: 110ms;
+            --btn-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --touch-target-min: 42px;
+        }
+
+        @media (pointer: coarse) {
+            :root {
+                --touch-target-min: 48px; /* Fitts's Law: Minimum 48px touch target on coarse pointers */
+            }
+        }
+
+        /* Base Button: Snappy, Tactile, Generous (Fitts's Law, Postel's Law) */
+        :where(.btn, button:not(.btn-close):not(.navbar-toggler)) {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-block-size: var(--touch-target-min);
+            padding: 0.55rem 1.15rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            border-radius: 0.55rem;
+            cursor: pointer;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: 
+                box-shadow var(--btn-timing-snappy) var(--btn-ease-spring), 
+                scale var(--btn-timing-snappy) var(--btn-ease-spring), 
+                background-color var(--btn-timing-snappy) ease-out, 
+                border-color var(--btn-timing-snappy) ease-out, 
+                color var(--btn-timing-snappy) ease-out,
+                transform var(--btn-timing-snappy) var(--btn-ease-spring);
+        }
+
+        /* Postel's Law & Fitts's Law: Forgiving extended hit target for compact buttons */
+        .btn-sm, .icon-btn {
+            position: relative;
+            min-block-size: 36px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.875rem;
+        }
+        .btn-sm::before {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            pointer-events: auto;
+        }
+
+        /* Exaggerated Feedback: Hover elevation and vibrant bloom shadow */
+        :where(.btn, button:not(.btn-close):not(.navbar-toggler)):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -3px rgba(0, 0, 0, 0.16), 0 3px 6px -1px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Exaggerated Feedback & Doherty Threshold: Immediate tactile depression on press */
+        :where(.btn, button:not(.btn-close):not(.navbar-toggler)):active {
+            scale: 0.93;
+            transform: translateY(1px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+            transition-duration: 50ms !important; /* Sub-50ms instantaneous sensory feedback */
+        }
+
+        /* Accessible Focus Outline (Jakob's Law & WCAG) */
+        :where(.btn, button, a.btn):focus-visible {
+            outline: 2px solid var(--accent-hint);
+            outline-offset: 3px;
+        }
+
+        /* Hick's Law: PRIMARY ACTIONS (Monochrome Ink/Paper with subtle accent hint) */
+        .btn-primary {
+            background-color: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary-text);
+            box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.18);
+        }
+        .btn-primary:hover {
+            background-color: var(--brand-primary-hover);
+            border-color: var(--brand-primary-hover);
+            color: var(--brand-primary-text);
+            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Hick's Law: SECONDARY ACTIONS (Clearly Differentiated, Calmer, Subtle) */
+        .btn-outline-secondary, .btn-secondary {
+            border-color: var(--border-strong);
+            color: var(--text-main);
+            background-color: var(--bg-surface);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        .btn-outline-secondary:hover, .btn-outline-secondary:focus-visible {
+            background-color: var(--bg-surface-elevated);
+            border-color: var(--text-main);
+            color: var(--text-main);
+            box-shadow: 0 6px 16px -3px rgba(0, 0, 0, 0.12);
+        }
+        .btn-outline-secondary:active, .btn-secondary:active {
+            background-color: var(--bg-surface-elevated);
+            border-color: var(--text-main);
+            color: var(--text-main);
+        }
+
+        /* Secondary Outline Actions (Primary, Danger, Success) */
+        .btn-outline-primary {
+            border-color: var(--border-strong);
+            color: var(--text-main);
+            background-color: transparent;
+        }
+        .btn-outline-primary:hover, .btn-outline-primary:focus-visible {
+            background-color: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary-text);
+            box-shadow: 0 6px 18px -3px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline-danger {
+            border-color: var(--color-danger);
+            color: var(--color-danger);
+            background-color: transparent;
+        }
+        .btn-outline-danger:hover {
+            background-color: var(--color-danger);
+            border-color: var(--color-danger);
+            color: #ffffff;
+            box-shadow: 0 8px 22px -3px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-outline-success {
+            border-color: var(--color-success);
+            color: var(--color-success);
+            background-color: transparent;
+        }
+        .btn-outline-success:hover {
+            background-color: var(--color-success);
+            border-color: var(--color-success);
+            color: #ffffff;
+            box-shadow: 0 8px 22px -3px rgba(22, 163, 74, 0.4);
+        }
+
+        .btn-light {
+            background-color: var(--bg-surface-elevated);
+            border-color: var(--border-subtle);
+            color: var(--text-main);
+        }
+        .btn-light:hover {
+            background-color: var(--border-subtle);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Exaggerated Feedback: Icon Scale & Rotation on Hover */
+        .btn i {
+            display: inline-block;
+            transition: transform var(--btn-timing-snappy) var(--btn-ease-spring);
+        }
+        .btn:hover i {
+            transform: scale(1.22) rotate(-4deg);
+        }
+        .btn:active i {
+            transform: scale(0.9) rotate(0deg);
+        }
+
+        /* Miller's Law: Visual Chunking in Button Groups & Navbars */
+        .btn-group {
+            display: inline-flex;
+            border-radius: 0.55rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .btn-group > .btn:not(:first-child) {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            margin-left: -1px;
+        }
+        .btn-group > .btn:not(:last-child) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        /* Frequency of Use: High-frequency "New Order" Navbar CTA */
+        .nav-cta-btn {
+            background: var(--brand-primary);
+            color: var(--brand-primary-text) !important;
+            font-weight: 700 !important;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+            border: 1px solid var(--brand-primary);
+            padding: 0.42rem 1rem !important;
+            border-radius: 0.5rem;
+        }
+        .nav-cta-btn:hover {
+            background: var(--brand-primary-hover);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            color: var(--brand-primary-text) !important;
+            transform: translateY(-2px);
+        }
+
+        /* Snappy Ripple Action Wave */
+        .btn-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: color-mix(in oklab, currentColor 22%, transparent);
+            transform: scale(0);
+            animation: btn-ripple-anim 280ms ease-out forwards;
+            pointer-events: none;
+        }
+        .btn-outline-secondary .btn-ripple, 
+        .btn-outline-primary .btn-ripple,
+        .btn-light .btn-ripple {
+            background: color-mix(in oklab, var(--text-main) 16%, transparent);
+        }
+        .btn-outline-danger .btn-ripple {
+            background: rgba(220, 38, 38, 0.25);
+        }
+        .btn-outline-success .btn-ripple {
+            background: rgba(22, 163, 74, 0.25);
+        }
+
+        @keyframes btn-ripple-anim {
+            to {
+                transform: scale(2.8);
+                opacity: 0;
+            }
+        }
+
+        /* Accessibility: Respect Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            :where(.btn, button:not(.btn-close):not(.navbar-toggler)) {
+                transition: none !important;
+                transform: none !important;
+                scale: 1 !important;
+            }
+            .btn i {
+                transition: none !important;
+                transform: none !important;
+            }
+            .btn-ripple {
+                display: none !important;
+            }
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+        }
+    </style>
+    @stack('styles')
+</head>
+<body>
+    @auth
+    <header class="app-navbar no-print">
+        <nav class="navbar navbar-expand-lg px-lg-4 py-2">
+            <div class="container-fluid px-0">
+                <a class="navbar-brand" href="{{ route('dashboard') }}">
+                    <span>{{ \App\Models\Setting::get('shop_name', 'Laundry man') }}</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2 text-primary"></i>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-1 me-lg-2 my-1 my-lg-0">
+                            <a class="btn btn-sm nav-cta-btn d-inline-flex align-items-center" href="{{ route('orders.create') }}">
+                                <i class="bi bi-plus-circle-fill me-1"></i> New Order
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active' : '' }}" href="{{ route('orders.index') }}">
+                                <i class="bi bi-receipt me-1"></i> Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
+                                <i class="bi bi-people me-1"></i> Customers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('sms.*') ? 'active' : '' }}" href="{{ route('sms.index') }}">
+                                <i class="bi bi-chat-dots me-1"></i> SMS Logs
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-graph-up me-1"></i> Reports
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ route('reports.daily') }}"><i class="bi bi-calendar-day me-2 text-primary"></i>Daily Sales</a></li>
+                                <li><a class="dropdown-item" href="{{ route('reports.monthly') }}"><i class="bi bi-calendar-month me-2 text-primary"></i>Monthly Sales</a></li>
+                                <li><a class="dropdown-item" href="{{ route('reports.service-mix') }}"><i class="bi bi-pie-chart me-2 text-primary"></i>Service Mix</a></li>
+                                <li><a class="dropdown-item" href="{{ route('reports.unpaid') }}"><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Unpaid Balances</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ route('reports.sms-usage') }}"><i class="bi bi-phone me-2 text-info"></i>SMS Usage & Cost</a></li>
+                            </ul>
+                        </li>
+                        @if(auth()->user()->isOwner())
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-gear me-1"></i> Admin
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ route('services.index') }}"><i class="bi bi-tags me-2 text-primary"></i>Services & Prices</a></li>
+                                <li><a class="dropdown-item" href="{{ route('staff.index') }}"><i class="bi bi-person-badge me-2 text-primary"></i>Staff Accounts</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ route('settings.index') }}"><i class="bi bi-sliders me-2 text-primary"></i>Shop & SMS Settings</a></li>
+                                <li><a class="dropdown-item" href="{{ route('settings.activity-logs') }}"><i class="bi bi-clock-history me-2 text-primary"></i>Activity Logs</a></li>
+                            </ul>
+                        </li>
+                        @endif
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Dark Mode Toggle (visual-design/dark-mode.md) -->
+                        <div class="dropdown me-1">
+                            <button class="btn btn-sm btn-outline-secondary border-0 d-flex align-items-center gap-1" id="themeToggleBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Theme">
+                                <i class="bi bi-sun-fill" id="themeIcon"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('light')"><i class="bi bi-sun-fill text-warning"></i> Light</button></li>
+                                <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('dark')"><i class="bi bi-moon-stars-fill text-info"></i> Dark</button></li>
+                                <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('system')"><i class="bi bi-laptop"></i> System Match</button></li>
+                            </ul>
+                        </div>
+
+                        <!-- Customer Tracker Link -->
+                        <a href="{{ route('track.index') }}" target="_blank" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center">
+                            <i class="bi bi-qr-code-scan me-1"></i> Customer Tracker
+                        </a>
+
+                        <!-- User Profile Menu -->
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light border d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                <span class="fw-semibold">{{ auth()->user()->name }}</span>
+                                <span class="badge {{ auth()->user()->isOwner() ? 'bg-danger' : 'bg-secondary' }}">{{ ucfirst(auth()->user()->role) }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li><h6 class="dropdown-header">{{ auth()->user()->email }}</h6></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                                            <i class="bi bi-box-arrow-right"></i> Sign Out
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    @endauth
+
+    <main class="flex-grow-1 py-4">
+        <div class="container-fluid px-lg-4">
+            <!-- Flash Notifications with Accessible Semantics -->
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-success border-4" role="status">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle-fill fs-5 text-success me-2"></i>
+                        <div>{{ session('success') }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-danger border-4" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger me-2"></i>
+                        <div>{{ session('error') }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if(session('warning'))
+                <div class="alert alert-warning alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-warning border-4" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-circle-fill fs-5 text-warning me-2"></i>
+                        <div>{{ session('warning') }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if(session('info'))
+                <div class="alert alert-info alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-info border-4" role="status">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill fs-5 text-info me-2"></i>
+                        <div>{{ session('info') }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-danger border-4" role="alert">
+                    <div class="fw-bold mb-1"><i class="bi bi-x-circle-fill text-danger me-2"></i> Please correct the highlighted errors:</div>
+                    <ul class="mb-0 ps-3">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @yield('content')
+        </div>
+    </main>
+
+    <footer class="footer bg-surface border-top py-3 text-center text-muted small no-print mt-auto">
+        <div class="container-fluid px-lg-4 d-flex flex-column flex-sm-row justify-content-between align-items-center">
+            <span>&copy; {{ date('Y') }} {{ \App\Models\Setting::get('shop_name', 'Laundry man') }} — Management System</span>
+            <span>Built with Modern Web Standards &bull; Automated SMS &bull; Live Tracker</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Theme Switcher Script (visual-design/dark-mode.md) -->
+    <script>
+        function setAppTheme(theme) {
+            const html = document.documentElement;
+            if (theme === 'system') {
+                localStorage.removeItem('app_theme');
+                html.removeAttribute('data-theme');
+                const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                html.setAttribute('data-bs-theme', sysDark);
+                updateThemeIcon(sysDark);
+            } else {
+                localStorage.setItem('app_theme', theme);
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                updateThemeIcon(theme);
+            }
+        }
+
+        function updateThemeIcon(active) {
+            const icon = document.getElementById('themeIcon');
+            if (!icon) return;
+            if (active === 'dark') {
+                icon.className = 'bi bi-moon-stars-fill text-info';
+            } else {
+                icon.className = 'bi bi-sun-fill text-warning';
+            }
+        }
+
+        // Init Theme
+        (function() {
+            const html = document.documentElement;
+            const saved = localStorage.getItem('app_theme');
+            if (saved) {
+                html.setAttribute('data-theme', saved);
+                html.setAttribute('data-bs-theme', saved);
+                updateThemeIcon(saved);
+            } else {
+                const sysTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                html.setAttribute('data-bs-theme', sysTheme);
+                updateThemeIcon(sysTheme);
+            }
+
+            // Listen for OS system theme changes (visual-design/dark-mode.md)
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+                if (!localStorage.getItem('app_theme')) {
+                    const sysTheme = e.matches ? 'dark' : 'light';
+                    html.setAttribute('data-bs-theme', sysTheme);
+                    updateThemeIcon(sysTheme);
+                }
+            });
+        })();
+
+        // Button Action & Micro-Interaction Ripple Effect
+        document.addEventListener('pointerdown', function(e) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const btn = e.target.closest('.btn, button:not(.btn-close):not(.navbar-toggler)');
+            if (!btn || btn.disabled || btn.classList.contains('disabled')) return;
+
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height) * 2;
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+
+            const ripple = document.createElement('span');
+            ripple.className = 'btn-ripple';
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+
+            btn.appendChild(ripple);
+            setTimeout(() => {
+                if (ripple.parentNode) {
+                    ripple.parentNode.removeChild(ripple);
+                }
+            }, 300);
+        });
+
+        // Doherty Threshold: Instant visual acknowledgment (<50ms) on form submission
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            const submitBtn = form.querySelector('button[type="submit"]:not([data-no-feedback]), input[type="submit"]');
+            if (submitBtn && !submitBtn.disabled) {
+                // Set aria-busy for accessibility
+                submitBtn.setAttribute('aria-busy', 'true');
+                if (!submitBtn.querySelector('.spinner-border')) {
+                    const spinner = document.createElement('span');
+                    spinner.className = 'spinner-border spinner-border-sm me-1';
+                    spinner.setAttribute('role', 'status');
+                    spinner.setAttribute('aria-hidden', 'true');
+                    submitBtn.prepend(spinner);
+                }
+            }
+        });
+    </script>
+
+    @stack('scripts')
+</body>
+</html>
