@@ -32,6 +32,7 @@
     "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
     "CACHE_STORE": "database",
     "SESSION_DRIVER": "cookie",
+    "DB_SSLMODE": "require",
     "LOG_CHANNEL": "stderr"
   }
 }
