@@ -176,8 +176,8 @@
                                 </div>
                             </div>
 
-                            <!-- Calculation Summary (Sticky on desktop for quick visibility) -->
-                            <div class="border rounded p-3 mt-3 bg-surface position-sticky shadow-sm" style="bottom: 1rem; z-index: 10;">
+                            <!-- Calculation Summary -->
+                            <div class="border rounded p-3 mt-3 bg-surface">
                                 <div class="d-flex justify-content-between mb-1">
                                     <span class="text-muted">Total Scale Weight:</span>
                                     <span class="fw-semibold" id="summaryWeight">0.00 kg</span>

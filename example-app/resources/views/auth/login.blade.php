@@ -56,7 +56,6 @@
                                    class="form-control @error('password') is-invalid @enderror"
                                    id="password"
                                    name="password"
-                                   value="password"
                                    required
                                    autocomplete="current-password"
                                    enterkeyhint="done">

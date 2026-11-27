@@ -43,7 +43,7 @@ class ServiceController extends Controller
         ]);
 
         ActivityLog::log('Created service', 'services', $service->id, ['name' => $service->name]);
-        \Illuminate\Support\Facades\Cache::forget('active_services_catalog');
+        \Illuminate\Support\Facades\Cache::forget('active_services_catalog_v2');
 
         return redirect()->route('services.index')->with('success', "Service '{$service->name}' added successfully.");
     }
@@ -77,7 +77,7 @@ class ServiceController extends Controller
         ]);
 
         ActivityLog::log('Updated service', 'services', $service->id, ['name' => $service->name]);
-        \Illuminate\Support\Facades\Cache::forget('active_services_catalog');
+        \Illuminate\Support\Facades\Cache::forget('active_services_catalog_v2');
 
         return redirect()->route('services.index')->with('success', "Service '{$service->name}' updated successfully.");
     }
@@ -89,7 +89,7 @@ class ServiceController extends Controller
 
         $status = $service->active ? 'activated' : 'deactivated';
         ActivityLog::log("Service {$status}", 'services', $service->id);
-        \Illuminate\Support\Facades\Cache::forget('active_services_catalog');
+        \Illuminate\Support\Facades\Cache::forget('active_services_catalog_v2');
 
         return back()->with('success', "Service '{$service->name}' has been {$status}.");
     }
@@ -100,7 +100,7 @@ class ServiceController extends Controller
         $service->delete();
 
         ActivityLog::log("Deleted service '{$name}'", 'services', null, ['name' => $name]);
-        \Illuminate\Support\Facades\Cache::forget('active_services_catalog');
+        \Illuminate\Support\Facades\Cache::forget('active_services_catalog_v2');
 
         return redirect()->route('services.index')->with('success', "Service '{$name}' deleted successfully.");
     }

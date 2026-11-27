@@ -69,7 +69,8 @@ class OrderController extends Controller
     {
         $customerId = $request->input('customer_id');
         $selectedCustomer = $customerId ? Customer::find($customerId) : null;
-        $services = \Illuminate\Support\Facades\Cache::remember('active_services_catalog', 3600, fn() => Service::active()->get());
+        $servicesData = \Illuminate\Support\Facades\Cache::remember('active_services_catalog_v2', 3600, fn() => Service::active()->get()->toArray());
+        $services = Service::hydrate($servicesData);
 
         return view('orders.create', compact('services', 'selectedCustomer'));
     }

@@ -210,6 +210,14 @@
             background-color: var(--bg-surface-elevated) !important;
             color: var(--text-main) !important;
         }
+        .bg-surface {
+            background-color: var(--bg-surface) !important;
+            color: var(--text-main) !important;
+        }
+        .bg-surface-elevated {
+            background-color: var(--bg-surface-elevated) !important;
+            color: var(--text-main) !important;
+        }
         .border, .border-top, .border-bottom, .border-start, .border-end {
             border-color: var(--border-subtle) !important;
         }
@@ -822,7 +830,7 @@
         <div class="container-fluid px-lg-4">
             <!-- Flash Notifications with Accessible Semantics -->
             @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-success border-4" role="status">
+                <div class="alert alert-success alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-success border-4" role="status" data-auto-dismiss="5000">
                     <div class="d-flex align-items-center">
                         <i class="bi bi-check-circle-fill fs-5 text-success me-2"></i>
                         <div>{{ session('success') }}</div>
@@ -852,7 +860,7 @@
             @endif
 
             @if(session('info'))
-                <div class="alert alert-info alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-info border-4" role="status">
+                <div class="alert alert-info alert-dismissible fade show shadow-sm no-print mb-4 border-0 border-start border-info border-4" role="status" data-auto-dismiss="5000">
                     <div class="d-flex align-items-center">
                         <i class="bi bi-info-circle-fill fs-5 text-info me-2"></i>
                         <div>{{ session('info') }}</div>
@@ -980,6 +988,18 @@
                     submitBtn.prepend(spinner);
                 }
             }
+        });
+
+        // Auto-dismiss transient success/info notifications (e.g. logout message)
+        document.querySelectorAll('.alert[data-auto-dismiss]').forEach(function(alertEl) {
+            const delay = parseInt(alertEl.getAttribute('data-auto-dismiss'), 10) || 5000;
+            setTimeout(function() {
+                if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                } else {
+                    alertEl.remove();
+                }
+            }, delay);
         });
     </script>
 
