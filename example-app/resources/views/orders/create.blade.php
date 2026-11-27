@@ -96,8 +96,8 @@
                         <div class="card-body">
                             <p class="text-muted small mb-3">Input scale weight in kilograms or piece quantities for each service:</p>
 
-                            <div class="table-responsive">
-                                <table class="table table-bordered align-middle" id="servicesTable">
+                            <div class="table-responsive mb-3" style="overflow: visible;">
+                                <table class="table table-bordered align-middle mb-0" id="servicesTable">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Service / Rates</th>

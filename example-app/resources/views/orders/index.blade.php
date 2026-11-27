@@ -147,18 +147,18 @@
                                     </form>
                                 @endif
 
-                                <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-primary" title="View Details">
-                                        <i class="bi bi-eye"></i>
+                                <div class="btn-group">
+                                    <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-primary px-3" title="View Details">
+                                        <i class="bi bi-eye fs-6"></i>
                                     </a>
-                                    <a href="{{ route('orders.receipt', $order) }}" class="btn btn-outline-secondary" title="Claim Stub Receipt">
-                                        <i class="bi bi-printer"></i>
+                                    <a href="{{ route('orders.receipt', $order) }}" class="btn btn-outline-secondary px-3" title="Claim Stub Receipt">
+                                        <i class="bi bi-printer fs-6"></i>
                                     </a>
                                     <form action="{{ route('orders.destroy', $order) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to permanently delete Order #{{ $order->order_no }}? This action cannot be undone.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-danger" title="Delete Order">
-                                            <i class="bi bi-trash"></i>
+                                        <button type="submit" class="btn btn-outline-danger px-3" title="Delete Order">
+                                            <i class="bi bi-trash fs-6"></i>
                                         </button>
                                     </form>
                                 </div>

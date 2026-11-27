@@ -79,21 +79,21 @@
                         </td>
                         <td class="small text-muted">{{ $customer->created_at->format('M d, Y') }}</td>
                         <td class="text-end">
-                            <div class="btn-group btn-group-sm">
-                                <a href="{{ route('orders.create', ['customer_id' => $customer->id]) }}" class="btn btn-outline-primary" title="Create Order for this Customer">
-                                    <i class="bi bi-cart-plus"></i> New Order
+                            <div class="btn-group">
+                                <a href="{{ route('orders.create', ['customer_id' => $customer->id]) }}" class="btn btn-outline-primary px-3" title="Create Order for this Customer">
+                                    <i class="bi bi-cart-plus fs-6 me-1"></i> New Order
                                 </a>
-                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-light border" title="View Profile">
-                                    <i class="bi bi-eye"></i>
+                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-light border px-3" title="View Profile">
+                                    <i class="bi bi-eye fs-6"></i>
                                 </a>
-                                <a href="{{ route('customers.edit', $customer) }}" class="btn btn-light border" title="Edit">
-                                    <i class="bi bi-pencil"></i>
+                                <a href="{{ route('customers.edit', $customer) }}" class="btn btn-light border px-3" title="Edit">
+                                    <i class="bi bi-pencil fs-6"></i>
                                 </a>
                                 <form action="{{ route('customers.destroy', $customer) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete customer {{ $customer->name }} and their history?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-light border text-danger" title="Delete Customer">
-                                        <i class="bi bi-trash"></i>
+                                    <button type="submit" class="btn btn-light border text-danger px-3" title="Delete Customer">
+                                        <i class="bi bi-trash fs-6"></i>
                                     </button>
                                 </form>
                             </div>
