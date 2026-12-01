@@ -5,12 +5,19 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <h3 class="fw-bold mb-0">Order #{{ $order->order_no }}</h3>
             <span class="badge {{ $order->status_badge_class }} fs-6">
                 {{ $order->status_label }}
             </span>
+            <span class="badge bg-surface-elevated text-body border">
+                <i class="bi {{ ($order->fulfillment_type ?? 'pickup') === 'delivery' ? 'bi-truck' : 'bi-bag-check' }} me-1"></i>
+                {{ ($order->fulfillment_type ?? 'pickup') === 'delivery' ? 'Delivery' : 'Pick Up' }}
+            </span>
         </div>
+        @if(($order->fulfillment_type ?? 'pickup') === 'delivery' && $order->delivery_address)
+            <div class="small text-muted mt-1"><i class="bi bi-geo-alt me-1"></i> Deliver to: {{ $order->delivery_address }}</div>
+        @endif
         <p class="text-muted mb-0 small mt-1">
             Created on {{ $order->created_at->format('M d, Y h:i A') }} by {{ $order->creator->name ?? 'Staff' }}
         </p>

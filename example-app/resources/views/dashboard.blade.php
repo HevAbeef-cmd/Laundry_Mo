@@ -8,7 +8,7 @@
         <h2 class="fw-bold mb-1">Store Dashboard</h2>
         <p class="text-muted mb-0">Overview of laundry operations, workflow queue, and daily revenue.</p>
     </div>
-    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex gap-2 justify-content-md-end">
+    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-grid d-sm-flex flex-sm-wrap gap-2 justify-content-md-end">
         <a href="{{ route('orders.create') }}" class="btn btn-primary fw-semibold shadow-sm">
             <i class="bi bi-plus-circle me-1"></i> New Order
         </a>
@@ -22,17 +22,17 @@
 </div>
 
 <!-- Operational Metric Cards (Monochrome Surface + Hint of Color) -->
-<section class="row g-3 mb-4" aria-label="Operational Metrics">
-    <div class="col-sm-6 col-xl-3">
+<section class="row g-2 g-sm-3 mb-3 mb-md-4" aria-label="Operational Metrics">
+    <div class="col-6 col-xl-3">
         <article class="card shadow-sm h-100 border-top border-primary border-3">
-            <div class="card-body p-3">
+            <div class="card-body p-2 p-sm-3">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <div class="text-muted small text-uppercase fw-semibold">Orders Today</div>
                         <h2 class="fw-bold mb-0 mt-1">{{ $ordersTodayCount }}</h2>
                         <small class="text-muted">Received today</small>
                     </div>
-                    <div class="p-2 bg-primary-subtle text-primary rounded-circle">
+                    <div class="p-2 bg-primary-subtle text-primary rounded-circle d-none d-sm-flex">
                         <i class="bi bi-cart-check fs-4"></i>
                     </div>
                 </div>
@@ -40,16 +40,16 @@
         </article>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <article class="card shadow-sm h-100 border-top border-info border-3">
-            <div class="card-body p-3">
+            <div class="card-body p-2 p-sm-3">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <div class="text-muted small text-uppercase fw-semibold">In Progress</div>
                         <h2 class="fw-bold mb-0 mt-1">{{ $inProgressCount }}</h2>
-                        <small class="text-muted">Currently in wash/dry</small>
+                        <small class="text-muted">Wash / dry</small>
                     </div>
-                    <div class="p-2 bg-info-subtle text-info rounded-circle">
+                    <div class="p-2 bg-info-subtle text-info rounded-circle d-none d-sm-flex">
                         <i class="bi bi-arrow-repeat fs-4"></i>
                     </div>
                 </div>
@@ -57,16 +57,16 @@
         </article>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <article class="card shadow-sm h-100 border-top border-warning border-3">
-            <div class="card-body p-3">
+            <div class="card-body p-2 p-sm-3">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <div class="text-muted small text-uppercase fw-semibold">Ready for Pickup</div>
+                        <div class="text-muted small text-uppercase fw-semibold">Ready</div>
                         <h2 class="fw-bold mb-0 mt-1">{{ $readyCount }}</h2>
-                        <small class="text-muted">Awaiting customer claim</small>
+                        <small class="text-muted">For pickup</small>
                     </div>
-                    <div class="p-2 bg-warning-subtle text-warning rounded-circle">
+                    <div class="p-2 bg-warning-subtle text-warning rounded-circle d-none d-sm-flex">
                         <i class="bi bi-box-seam fs-4"></i>
                     </div>
                 </div>
@@ -74,16 +74,16 @@
         </article>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <article class="card shadow-sm h-100 border-top border-success border-3">
-            <div class="card-body p-3">
+            <div class="card-body p-2 p-sm-3">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <div class="text-muted small text-uppercase fw-semibold">Claimed Today</div>
+                        <div class="text-muted small text-uppercase fw-semibold">Claimed</div>
                         <h2 class="fw-bold mb-0 mt-1">{{ $claimedTodayCount }}</h2>
-                        <small class="text-muted">Completed & released</small>
+                        <small class="text-muted">Released today</small>
                     </div>
-                    <div class="p-2 bg-success-subtle text-success rounded-circle">
+                    <div class="p-2 bg-success-subtle text-success rounded-circle d-none d-sm-flex">
                         <i class="bi bi-check2-circle fs-4"></i>
                     </div>
                 </div>
@@ -93,38 +93,38 @@
 </section>
 
 <!-- Financial Summary Row -->
-<section class="row g-3 mb-4" aria-label="Financial Summary">
-    <div class="col-md-4">
+<section class="row g-2 g-sm-3 mb-4" aria-label="Financial Summary">
+    <div class="col-6 col-md-4">
         <article class="card shadow-sm h-100 border-start border-primary border-4">
-            <div class="card-body">
+            <div class="card-body p-2 p-sm-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-muted small text-uppercase fw-semibold">Today's Sales (Orders)</div>
-                        <h3 class="fw-bold text-primary mb-0 mt-1">₱{{ number_format($salesToday, 2) }}</h3>
-                        <small class="text-muted">Total value of orders created</small>
+                        <div class="text-muted small text-uppercase fw-semibold">Today's Sales</div>
+                        <h3 class="h4 fw-bold text-primary mb-0 mt-1">₱{{ number_format($salesToday, 2) }}</h3>
+                        <small class="text-muted d-none d-sm-inline">Total value of orders created</small>
                     </div>
-                    <i class="bi bi-cash-stack fs-1 text-primary opacity-25"></i>
+                    <i class="bi bi-cash-stack fs-1 text-primary opacity-25 d-none d-sm-block"></i>
                 </div>
             </div>
         </article>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-6 col-md-4">
         <article class="card shadow-sm h-100 border-start border-success border-4">
-            <div class="card-body">
+            <div class="card-body p-2 p-sm-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-muted small text-uppercase fw-semibold">Payments Collected Today</div>
-                        <h3 class="fw-bold text-success mb-0 mt-1">₱{{ number_format($paymentsToday, 2) }}</h3>
-                        <small class="text-muted">Cash & e-wallet payments received</small>
+                        <div class="text-muted small text-uppercase fw-semibold">Collected</div>
+                        <h3 class="h4 fw-bold text-success mb-0 mt-1">₱{{ number_format($paymentsToday, 2) }}</h3>
+                        <small class="text-muted d-none d-sm-inline">Cash & e-wallet payments received</small>
                     </div>
-                    <i class="bi bi-wallet2 fs-1 text-success opacity-25"></i>
+                    <i class="bi bi-wallet2 fs-1 text-success opacity-25 d-none d-sm-block"></i>
                 </div>
             </div>
         </article>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <article class="card shadow-sm h-100 border-start border-danger border-4">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
@@ -172,7 +172,7 @@
                 @else
                     <ul class="list-group list-group-flush mb-0">
                         @foreach($readyOrders as $ro)
-                            <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
                                 <div>
                                     <div class="fw-bold">
                                         <a href="{{ route('orders.show', $ro) }}" class="text-decoration-none">
@@ -206,7 +206,42 @@
                 <h5 class="mb-0 fs-6 fw-bold"><i class="bi bi-receipt me-1 text-primary"></i> Recent Orders</h5>
                 <a href="{{ route('orders.index') }}" class="btn btn-sm btn-link text-decoration-none p-0">View All</a>
             </div>
-            <div class="table-responsive">
+            <!-- Mobile Recent Orders List -->
+            <div class="d-md-none">
+                @forelse($recentOrders as $order)
+                    <div class="p-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <div>
+                                <a href="{{ route('orders.show', $order) }}" class="fw-bold text-decoration-none">{{ $order->order_no }}</a>
+                                <div class="fw-semibold small">{{ $order->customer->name ?? 'N/A' }}</div>
+                            </div>
+                            <span class="badge {{ $order->status_badge_class }}">{{ $order->status_label }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                            <span>Total: <strong class="text-body">₱{{ number_format($order->total, 2) }}</strong></span>
+                            <span>
+                                @if($order->balance <= 0)
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Paid</span>
+                                @else
+                                    Bal: <strong class="text-danger">₱{{ number_format($order->balance, 2) }}</strong>
+                                @endif
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <a href="{{ route('orders.receipt', $order) }}" class="btn btn-sm btn-outline-secondary flex-grow-1">
+                                <i class="bi bi-printer"></i> Receipt
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-center py-4 text-muted">No orders found.</div>
+                @endforelse
+            </div>
+
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>

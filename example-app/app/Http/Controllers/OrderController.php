@@ -90,6 +90,8 @@ class OrderController extends Controller
             'initial_payment' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', Rule::in(['cash', 'gcash', 'maya', 'bank_transfer', 'other'])],
             'payment_reference' => ['nullable', 'string', 'max:100'],
+            'fulfillment_type' => ['nullable', Rule::in(['pickup', 'delivery'])],
+            'delivery_address' => ['nullable', 'string', 'max:500'],
             'due_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -131,13 +133,16 @@ class OrderController extends Controller
         $initialPayment = min((float)$calculation['total'], max(0, (float)$request->input('initial_payment', 0)));
 
         $order = DB::transaction(function () use ($request, $calculation, $initialPayment, $discountType) {
-            $dueAt = $request->input('due_at') ? \Carbon\Carbon::parse($request->input('due_at')) : now()->addDays(2);
+            $dueAt = $request->input('due_at') ? \Carbon\Carbon::parse($request->input('due_at')) : now();
+            $fulfillmentType = $request->input('fulfillment_type', 'pickup');
 
             $order = Order::create([
                 'order_no' => Order::generateOrderNo(),
                 'customer_id' => $request->input('customer_id'),
                 'created_by' => auth()->id(),
                 'status' => 'received',
+                'fulfillment_type' => $fulfillmentType,
+                'delivery_address' => $fulfillmentType === 'delivery' ? $request->input('delivery_address') : null,
                 'total_weight' => $calculation['total_weight'],
                 'subtotal' => $calculation['subtotal'],
                 'express_fee' => $calculation['express_fee'],

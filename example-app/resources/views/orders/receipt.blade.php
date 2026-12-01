@@ -176,8 +176,13 @@
     <div class="dashed-line"></div>
 
     <div class="text-center my-2">
-        <div class="fw-bold">ESTIMATED PICKUP DATE:</div>
+        <div class="fw-bold">
+            {{ ($order->fulfillment_type ?? 'pickup') === 'delivery' ? 'ESTIMATED DELIVERY:' : 'ESTIMATED PICKUP:' }}
+        </div>
         <div style="font-size: 13px;">{{ $order->due_at ? $order->due_at->format('D, M d, Y - h:i A') : 'Upon notice' }}</div>
+        @if(($order->fulfillment_type ?? 'pickup') === 'delivery' && $order->delivery_address)
+            <div style="font-size: 11px; margin-top: 2px;">Deliver to: {{ $order->delivery_address }}</div>
+        @endif
     </div>
 
     <div class="qr-section">

@@ -9,7 +9,7 @@
         <p class="text-muted mb-0">Manage customer records, contact numbers, and SMS notification preferences.</p>
     </div>
     <div class="col-md-6 text-md-end mt-3 mt-md-0">
-        <a href="{{ route('customers.create') }}" class="btn btn-primary fw-semibold">
+        <a href="{{ route('customers.create') }}" class="btn btn-primary fw-semibold w-100 w-md-auto">
             <i class="bi bi-person-plus me-1"></i> Register New Customer
         </a>
     </div>
@@ -35,8 +35,55 @@
     </div>
 </search>
 
+<!-- Mobile Customers Cards -->
+<div class="d-md-none d-flex flex-column gap-2 mb-3">
+    @forelse($customers as $customer)
+        <article class="card shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <a href="{{ route('customers.show', $customer) }}" class="fw-bold text-decoration-none fs-6">{{ $customer->name }}</a>
+                        <div>
+                            <a href="tel:{{ $customer->phone }}" class="small font-monospace text-muted text-decoration-none">
+                                <i class="bi bi-telephone"></i> {{ $customer->phone }}
+                            </a>
+                        </div>
+                        @if($customer->address)
+                            <div class="small text-muted">{{ $customer->address }}</div>
+                        @endif
+                    </div>
+                    <span class="badge bg-primary rounded-pill">{{ $customer->orders_count }} orders</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('orders.create', ['customer_id' => $customer->id]) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                        <i class="bi bi-cart-plus"></i> New Order
+                    </a>
+                    <a href="{{ route('customers.show', $customer) }}" class="btn btn-sm btn-light border">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{{ route('customers.edit', $customer) }}" class="btn btn-sm btn-light border">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="{{ route('customers.destroy', $customer) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete customer {{ $customer->name }} and their history?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-light border text-danger" title="Delete Customer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    @empty
+        <div class="card shadow-sm p-4 text-center text-muted">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            No customer records found.
+        </div>
+    @endforelse
+</div>
+
 <article class="card shadow-sm">
-    <div class="table-responsive">
+    <div class="table-responsive d-none d-md-block">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>

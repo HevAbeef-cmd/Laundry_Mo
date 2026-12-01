@@ -15,6 +15,8 @@ class Order extends Model
         'customer_id',
         'created_by',
         'status',
+        'fulfillment_type',
+        'delivery_address',
         'total_weight',
         'subtotal',
         'express_fee',

@@ -5,12 +5,12 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-9">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
                 <h3 class="fw-bold mb-1"><i class="bi bi-sliders me-2 text-primary"></i>Shop & SMS Settings</h3>
                 <p class="text-muted mb-0">Configure store information, thermal receipt footer, and cellular SMS gateway triggers.</p>
             </div>
-            <a href="{{ route('settings.activity-logs') }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ route('settings.activity-logs') }}" class="btn btn-outline-secondary btn-sm text-nowrap flex-shrink-0">
                 <i class="bi bi-clock-history me-1"></i> View Audit Logs
             </a>
         </div>
@@ -42,7 +42,7 @@
 
                     <div class="mb-0">
                         <label for="receipt_footer" class="form-label fw-semibold">Thermal Receipt Claim Stub Footer</label>
-                        <textarea class="form-control" id="receipt_footer" name="receipt_footer" rows="2">{{ old('receipt_footer', $settings['receipt_footer']) }}</textarea>
+                        <textarea class="form-control" id="receipt_footer" name="receipt_footer" rows="4">{{ old('receipt_footer', $settings['receipt_footer']) }}</textarea>
                         <small class="text-muted">Printed at the bottom of the 58mm thermal receipt claim stub.</small>
                     </div>
                 </div>

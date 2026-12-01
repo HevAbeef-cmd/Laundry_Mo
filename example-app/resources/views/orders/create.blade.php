@@ -2,25 +2,80 @@
 
 @section('title', 'New Laundry Order')
 
+@push('styles')
+<style>
+    @media (min-width: 768px) {
+        .services-table-wrap {
+            overflow: visible;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .services-table-wrap {
+            overflow: visible;
+        }
+        #servicesTable,
+        #servicesTable tbody {
+            display: block;
+            width: 100%;
+        }
+        #servicesTable thead {
+            display: none;
+        }
+        #servicesTable tbody tr {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.5rem;
+            padding: 0.75rem 0;
+            border: 0;
+            border-bottom: 1px solid var(--border-subtle);
+            border-radius: 0;
+            margin-bottom: 0;
+            background-color: transparent;
+        }
+        #servicesTable tbody tr:last-child {
+            border-bottom: 0;
+        }
+        #servicesTable tbody td {
+            display: block;
+            border: 0 !important;
+            padding: 0 !important;
+        }
+        #servicesTable tbody td:first-child {
+            grid-column: 1 / -1;
+        }
+        #servicesTable tbody td:nth-child(2) {
+            width: 145px;
+        }
+        #servicesTable tbody td:nth-child(3) {
+            align-self: center;
+            font-size: 1rem;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-lg-11 col-xl-10">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h2 class="fw-bold mb-1"><i class="bi bi-cart-plus me-2 text-primary"></i>New Laundry Order</h2>
-                <p class="text-muted mb-0">Encode laundry scale weights or piece counts with automatic server-verified pricing.</p>
-            </div>
-            <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i> Back to Orders
-            </a>
-        </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-cart-plus me-2 text-primary"></i>New Laundry Order</h2>
+        <p class="text-muted mb-0">Encode laundry scale weights or piece counts with automatic server-verified pricing.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="startSystemTutorial()">
+            <i class="bi bi-question-circle me-1"></i> Tutorial
+        </button>
+        <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Orders
+        </a>
+    </div>
+</div>
 
-        <form action="{{ route('orders.store') }}" method="POST" id="orderForm">
-            @csrf
+<form action="{{ route('orders.store') }}" method="POST" id="orderForm">
+    @csrf
 
-            <div class="row g-4">
-                <!-- Customer Selection Card -->
-                <div class="col-md-5">
+    <div class="row g-3 g-lg-4">
+        <!-- Customer Selection Card -->
+        <div class="col-lg-5">
                     <article class="card shadow-sm h-100">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <span class="fw-bold"><i class="bi bi-person-check me-1 text-primary"></i> 1. Customer Selection</span>
@@ -71,12 +126,45 @@
 
                             <hr class="my-4">
 
-                            <!-- Pickup Due Date & Notes -->
+                            <!-- Fulfillment Option: Pick Up or Delivery -->
                             <div class="mb-3">
-                                <label for="due_at" class="form-label">Target Pickup Schedule</label>
-                                <input type="datetime-local" class="form-control" id="due_at" name="due_at"
-                                    value="{{ old('due_at', now()->addDays(2)->format('Y-m-d\TH:i')) }}">
-                                <small class="text-muted">Turnaround target shown on claim stub.</small>
+                                <label class="form-label">Fulfillment Method</label>
+                                <div class="btn-group w-100" role="group" aria-label="Fulfillment Method">
+                                    <input type="radio" class="btn-check" name="fulfillment_type" id="fulfillPickup" value="pickup" autocomplete="off" {{ old('fulfillment_type', 'pickup') === 'pickup' ? 'checked' : '' }}>
+                                    <label class="btn btn-outline-primary" for="fulfillPickup">
+                                        <i class="bi bi-bag-check me-1"></i> Pick Up
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="fulfillment_type" id="fulfillDelivery" value="delivery" autocomplete="off" {{ old('fulfillment_type') === 'delivery' ? 'checked' : '' }}>
+                                    <label class="btn btn-outline-primary" for="fulfillDelivery">
+                                        <i class="bi bi-truck me-1"></i> Delivery
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 {{ old('fulfillment_type') === 'delivery' ? '' : 'd-none' }}" id="deliveryAddressGroup">
+                                <label for="delivery_address" class="form-label">Delivery Address</label>
+                                <input type="text" class="form-control" id="delivery_address" name="delivery_address" value="{{ old('delivery_address', $selectedCustomer->address ?? '') }}" placeholder="Enter delivery address...">
+                            </div>
+
+                            <!-- Pickup Due Date & Notes -->
+                            @php
+                                $defaultDueAt = old('due_at')
+                                    ? \Carbon\Carbon::parse(old('due_at'))
+                                    : now();
+                            @endphp
+                            <div class="mb-3">
+                                <label for="dueDate" class="form-label">Target Pickup Schedule</label>
+                                <div class="row g-2" id="dueScheduleGroup">
+                                    <div class="col-7 col-sm-6">
+                                        <input type="date" class="form-control" id="dueDate" value="{{ $defaultDueAt->format('Y-m-d') }}" aria-label="Pickup date">
+                                    </div>
+                                    <div class="col-5 col-sm-6">
+                                        <input type="text" class="form-control" id="dueTime" value="{{ $defaultDueAt->format('h:i A') }}" placeholder="e.g. 05:00 PM" autocomplete="off" aria-label="Pickup time">
+                                    </div>
+                                </div>
+                                <input type="hidden" id="due_at" name="due_at" value="{{ $defaultDueAt->format('Y-m-d\TH:i') }}">
+                                <small class="text-muted">Pick a date and type the time (e.g. 2:30 PM or 14:30).</small>
                             </div>
 
                             <div class="mb-0">
@@ -88,7 +176,7 @@
                 </div>
 
                 <!-- Services & Pricing Engine Calculator -->
-                <div class="col-md-7">
+                <div class="col-lg-7">
                     <article class="card shadow-sm">
                         <div class="card-header">
                             <span class="fw-bold"><i class="bi bi-calculator me-1 text-primary"></i> 2. Services, Weights & Items</span>
@@ -96,7 +184,7 @@
                         <div class="card-body">
                             <p class="text-muted small mb-3">Input scale weight in kilograms or piece quantities for each service:</p>
 
-                            <div class="table-responsive mb-3" style="overflow: visible;">
+                            <div class="table-responsive services-table-wrap mb-3">
                                 <table class="table table-bordered align-middle mb-0" id="servicesTable">
                                     <thead class="table-light">
                                         <tr>
@@ -237,8 +325,6 @@
                 </div>
             </div>
         </form>
-    </div>
-</div>
 
 <!-- Native HTML5 <dialog> for Registering New Customer (ui-components/dialog.md) -->
 <dialog id="newCustomerDialog" aria-labelledby="dialogCustomerTitle" closedby="any">
@@ -451,6 +537,70 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         recalculate();
     });
+
+    // Sync Date + Typable Time into hidden due_at input
+    const dueDateInput = document.getElementById('dueDate');
+    const dueTimeInput = document.getElementById('dueTime');
+    const dueAtHidden = document.getElementById('due_at');
+
+    function parseTimeTo24h(raw) {
+        const str = (raw || '').trim().toUpperCase();
+        const match = str.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/);
+        if (!match) return null;
+        let hours = parseInt(match[1], 10);
+        const mins = match[2] !== undefined ? parseInt(match[2], 10) : 0;
+        const meridiem = match[3];
+        if (mins < 0 || mins > 59) return null;
+        if (meridiem) {
+            if (hours < 1 || hours > 12) return null;
+            if (meridiem === 'PM' && hours !== 12) hours += 12;
+            if (meridiem === 'AM' && hours === 12) hours = 0;
+        } else if (hours < 0 || hours > 23) {
+            return null;
+        }
+        return String(hours).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+    }
+
+    function syncDueAt() {
+        const d = dueDateInput ? dueDateInput.value : '';
+        const t = parseTimeTo24h(dueTimeInput ? dueTimeInput.value : '');
+        if (d && t && dueAtHidden) {
+            dueAtHidden.value = `${d}T${t}`;
+        } else if (d && dueAtHidden) {
+            dueAtHidden.value = d;
+        }
+    }
+
+    if (dueDateInput && dueTimeInput) {
+        dueDateInput.addEventListener('change', syncDueAt);
+        dueTimeInput.addEventListener('input', syncDueAt);
+        dueTimeInput.addEventListener('blur', syncDueAt);
+        document.getElementById('orderForm').addEventListener('submit', syncDueAt);
+    }
+
+    // Toggle Delivery Address field when Delivery is selected
+    const fulfillPickup = document.getElementById('fulfillPickup');
+    const fulfillDelivery = document.getElementById('fulfillDelivery');
+    const deliveryAddressGroup = document.getElementById('deliveryAddressGroup');
+    const deliveryAddressInput = document.getElementById('delivery_address');
+
+    function syncFulfillmentUI() {
+        const isDelivery = fulfillDelivery && fulfillDelivery.checked;
+        if (deliveryAddressGroup) {
+            deliveryAddressGroup.classList.toggle('d-none', !isDelivery);
+        }
+        if (isDelivery && deliveryAddressInput && !deliveryAddressInput.value) {
+            const addrEl = document.getElementById('dispAddress');
+            const custAddr = addrEl ? addrEl.textContent.trim() : '';
+            if (custAddr && custAddr !== 'No address provided' && custAddr !== 'No address registered') {
+                deliveryAddressInput.value = custAddr;
+            }
+        }
+    }
+    if (fulfillPickup && fulfillDelivery) {
+        fulfillPickup.addEventListener('change', syncFulfillmentUI);
+        fulfillDelivery.addEventListener('change', syncFulfillmentUI);
+    }
 
     // Customer Live Autocomplete
     const searchInput = document.getElementById('customerSearch');

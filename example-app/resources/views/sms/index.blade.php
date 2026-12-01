@@ -22,7 +22,7 @@
 </div>
 
 <!-- Status Tabs -->
-<ul class="nav nav-pills mb-3 border-bottom pb-3 gap-1">
+<ul class="nav nav-pills mobile-scroll-pills mb-3 border-bottom pb-3 gap-1">
     <li class="nav-item">
         <a class="nav-link {{ $status === 'all' ? 'active' : '' }}" href="{{ route('sms.index', ['status' => 'all', 'search' => $search]) }}">
             All Messages <span class="badge {{ $status === 'all' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $counts['all'] }}</span>

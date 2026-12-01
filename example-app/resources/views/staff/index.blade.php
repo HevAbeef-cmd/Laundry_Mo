@@ -3,18 +3,73 @@
 @section('title', 'Staff Management')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h3 class="fw-bold mb-1"><i class="bi bi-person-badge me-2 text-primary"></i>Staff & User Accounts</h3>
         <p class="text-muted mb-0">Manage system access roles, staff members, and account credentials.</p>
     </div>
-    <button type="button" class="btn btn-primary fw-semibold" id="openCreateStaffBtn">
+    <button type="button" class="btn btn-primary fw-semibold w-100 w-sm-auto text-nowrap" id="openCreateStaffBtn">
         <i class="bi bi-person-plus me-1"></i> Add Staff Account
     </button>
 </div>
 
+<!-- Mobile Staff Cards -->
+<div class="d-md-none d-flex flex-column gap-2 mb-3">
+    @foreach($staff as $u)
+        <article class="card shadow-sm {{ !$u->active ? 'opacity-75' : '' }}">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="fw-bold fs-6">{{ $u->name }}</div>
+                        <div class="small text-muted">{{ $u->email }}</div>
+                        @if($u->phone)
+                            <div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ $u->phone }}</div>
+                        @endif
+                    </div>
+                    <div class="d-flex flex-column align-items-end gap-1">
+                        <span class="badge {{ $u->role === 'owner' ? 'bg-danger' : 'bg-primary' }}">
+                            {{ ucfirst($u->role) }}
+                        </span>
+                        @if($u->active)
+                            <span class="badge bg-success">Active</span>
+                        @else
+                            <span class="badge bg-secondary">Deactivated</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                    <button type="button" class="btn btn-sm btn-light border flex-grow-1 btn-edit-staff"
+                        data-id="{{ $u->id }}"
+                        data-name="{{ $u->name }}"
+                        data-email="{{ $u->email }}"
+                        data-phone="{{ $u->phone }}"
+                        data-role="{{ $u->role }}"
+                        data-active="{{ $u->active ? '1' : '0' }}">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    @if($u->id !== auth()->id())
+                        <form action="{{ route('staff.toggle', $u) }}" method="POST" class="flex-grow-1">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-light border w-100 {{ $u->active ? 'text-danger' : 'text-success' }}">
+                                <i class="bi {{ $u->active ? 'bi-person-x' : 'bi-person-check' }}"></i> {{ $u->active ? 'Deactivate' : 'Activate' }}
+                            </button>
+                        </form>
+                        <form action="{{ route('staff.destroy', $u) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to permanently delete account for {{ $u->name }}?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="Delete Account">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </article>
+    @endforeach
+</div>
+
 <article class="card shadow-sm">
-    <div class="table-responsive">
+    <div class="table-responsive d-none d-md-block">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>

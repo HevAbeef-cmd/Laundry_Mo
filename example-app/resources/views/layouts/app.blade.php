@@ -246,6 +246,11 @@
         /* Typography (visual-design/typography.md) */
         body {
             background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(9, 9, 11, 0.05), transparent),
+                radial-gradient(rgba(9, 9, 11, 0.085) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px;
+            background-attachment: fixed;
             color: var(--text-main);
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             line-height: 1.5; /* Unitless line-height */
@@ -255,6 +260,168 @@
             flex-direction: column;
             transition: background-color 0.2s ease, color 0.2s ease;
             overflow-wrap: break-word;
+        }
+
+        [data-bs-theme="dark"] body,
+        [data-theme="dark"] body {
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.045), transparent),
+                radial-gradient(rgba(250, 250, 250, 0.09) 1px, transparent 1px);
+        }
+
+        .app-bg-decor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .app-bg-decor::before,
+        .app-bg-decor::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            border: 1.5px dashed var(--border-strong);
+            opacity: 0.22;
+        }
+        .app-bg-decor::before {
+            width: 460px;
+            height: 460px;
+            right: -160px;
+            bottom: -160px;
+        }
+        .app-bg-decor::after {
+            width: 340px;
+            height: 340px;
+            left: -140px;
+            top: 90px;
+        }
+        main {
+            position: relative;
+            z-index: 1;
+        }
+        @media print {
+            body {
+                background-image: none !important;
+            }
+            .app-bg-decor {
+                display: none !important;
+            }
+        }
+
+        /* Mobile Responsiveness Improvements */
+        @media (max-width: 991.98px) {
+            html, body {
+                width: 100% !important;
+                max-width: 100vw !important;
+                overflow-x: clip !important;
+            }
+            .app-navbar, main, .footer {
+                width: 100% !important;
+                max-width: 100vw !important;
+                min-width: 0 !important;
+            }
+            main {
+                overflow-x: hidden !important;
+                padding-bottom: 5.25rem !important; /* Space for mobile bottom nav */
+            }
+            .container-fluid {
+                max-width: 100% !important;
+                overflow-x: hidden !important;
+            }
+            .row {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+            .row > * {
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+            .card {
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+        }
+        @media (max-width: 767.98px) {
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            main {
+                padding-top: 1rem !important;
+            }
+            .app-bg-decor::before {
+                width: 240px;
+                height: 240px;
+                right: -90px;
+                bottom: -90px;
+            }
+            .app-bg-decor::after {
+                width: 180px;
+                height: 180px;
+                left: -80px;
+                top: 70px;
+            }
+            .table-responsive {
+                -webkit-overflow-scrolling: touch;
+            }
+            .mobile-scroll-pills {
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-scroll-pills::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-scroll-pills .nav-link {
+                white-space: nowrap;
+            }
+        }
+
+        /* Mobile Bottom Navigation Bar */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+        }
+        .mobile-bottom-nav a,
+        .mobile-bottom-nav button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            padding: 0.35rem 0.2rem;
+            min-block-size: 46px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            background: transparent;
+            border: 0;
+            border-radius: 0.5rem;
+        }
+        .mobile-bottom-nav a.active {
+            color: var(--text-main);
+            background-color: var(--bg-surface-elevated);
+        }
+        .mobile-bottom-nav a.mobile-nav-cta {
+            background-color: var(--brand-primary);
+            color: var(--brand-primary-text);
+            border-radius: 0.65rem;
+            margin: 0 0.15rem;
+        }
+        .mobile-bottom-nav i {
+            font-size: 1.15rem;
+            line-height: 1;
         }
 
         h1, h2, h3, h4, h5, h6, th, .h1, .h2, .h3, .h4, .h5, .h6 {
@@ -714,18 +881,15 @@
 </head>
 <body>
     @auth
+    <div class="app-bg-decor no-print" aria-hidden="true"></div>
     <header class="app-navbar no-print">
-        <nav class="navbar navbar-expand-lg px-lg-4 py-2">
+        <nav class="navbar navbar-expand-lg px-3 px-lg-4 py-2">
             <div class="container-fluid px-0">
-                <a class="navbar-brand" href="{{ route('dashboard') }}">
+                <a class="navbar-brand mx-auto mx-lg-0" href="{{ route('dashboard') }}">
                     <span>{{ \App\Models\Setting::get('shop_name', 'Laundry man') }}</span>
                 </a>
 
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                    <i class="bi bi-list fs-2 text-primary"></i>
-                </button>
-
-                <div class="collapse navbar-collapse" id="mainNavbar">
+                <div class="collapse navbar-collapse d-none d-lg-flex" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
@@ -738,22 +902,22 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active' : '' }}" href="{{ route('orders.index') }}">
+                            <a id="navOrdersLink" class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active' : '' }}" href="{{ route('orders.index') }}">
                                 <i class="bi bi-receipt me-1"></i> Orders
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
+                            <a id="navCustomersLink" class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
                                 <i class="bi bi-people me-1"></i> Customers
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('sms.*') ? 'active' : '' }}" href="{{ route('sms.index') }}">
+                            <a id="navSmsLink" class="nav-link {{ request()->routeIs('sms.*') ? 'active' : '' }}" href="{{ route('sms.index') }}">
                                 <i class="bi bi-chat-dots me-1"></i> SMS Logs
                             </a>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a id="navReportsLink" class="nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-graph-up me-1"></i> Reports
                             </a>
                             <ul class="dropdown-menu">
@@ -767,7 +931,7 @@
                         </li>
                         @if(auth()->user()->isOwner())
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle {{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a id="navAdminLink" class="nav-link dropdown-toggle {{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-gear me-1"></i> Admin
                             </a>
                             <ul class="dropdown-menu">
@@ -781,23 +945,31 @@
                         @endif
                     </ul>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <!-- Dark Mode Toggle (visual-design/dark-mode.md) -->
-                        <div class="dropdown me-1">
-                            <button class="btn btn-sm btn-outline-secondary border-0 d-flex align-items-center gap-1" id="themeToggleBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Theme">
-                                <i class="bi bi-sun-fill" id="themeIcon"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('light')"><i class="bi bi-sun-fill text-warning"></i> Light</button></li>
-                                <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('dark')"><i class="bi bi-moon-stars-fill text-info"></i> Dark</button></li>
-                                <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('system')"><i class="bi bi-laptop"></i> System Match</button></li>
-                            </ul>
-                        </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 mt-2 mt-lg-0 border-top border-lg-0 justify-content-between justify-content-lg-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <!-- Dark Mode Toggle (visual-design/dark-mode.md) -->
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary border-0 d-flex align-items-center gap-1" id="themeToggleBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Theme">
+                                    <i class="bi bi-sun-fill" id="themeIcon"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm">
+                                    <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('light')"><i class="bi bi-sun-fill text-warning"></i> Light</button></li>
+                                    <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('dark')"><i class="bi bi-moon-stars-fill text-info"></i> Dark</button></li>
+                                    <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('system')"><i class="bi bi-laptop"></i> System Match</button></li>
+                                </ul>
+                            </div>
 
-                        <!-- Customer Tracker Link -->
-                        <a href="{{ route('track.index') }}" target="_blank" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center">
-                            <i class="bi bi-qr-code-scan me-1"></i> Customer Tracker
-                        </a>
+                            <!-- Tutorial Trigger Button -->
+                            <button type="button" class="btn btn-sm btn-outline-secondary border-0 d-inline-flex align-items-center gap-1" onclick="startSystemTutorial()" title="Start System Tutorial">
+                                <i class="bi bi-question-circle"></i>
+                                <span class="d-inline d-lg-none d-xl-inline">Tutorial</span>
+                            </button>
+
+                            <!-- Customer Tracker Link -->
+                            <a id="navTrackerBtn" href="{{ route('track.index') }}" target="_blank" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
+                                <i class="bi bi-qr-code-scan me-1"></i> <span class="d-none d-sm-inline">Customer Tracker</span><span class="d-inline d-sm-none">Tracker</span>
+                            </a>
+                        </div>
 
                         <!-- User Profile Menu -->
                         <div class="dropdown">
@@ -808,6 +980,12 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                 <li><h6 class="dropdown-header">{{ auth()->user()->email }}</h6></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2" onclick="startSystemTutorial()">
+                                        <i class="bi bi-question-circle text-primary"></i> System Tutorial
+                                    </button>
+                                </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
@@ -885,7 +1063,7 @@
         </div>
     </main>
 
-    <footer class="footer bg-surface border-top py-3 text-center text-muted small no-print mt-auto">
+    <footer class="footer bg-surface border-top py-1 text-center text-muted no-print mt-auto" style="font-size: 0.78rem; line-height: 1.3;">
         <div class="container-fluid px-lg-4 d-flex flex-column flex-sm-row justify-content-between align-items-center">
             <span>&copy; {{ date('Y') }} {{ \App\Models\Setting::get('shop_name', 'Laundry man') }} — Management System</span>
             <span>Built with Modern Web Standards &bull; Automated SMS &bull; Live Tracker</span>
@@ -1001,7 +1179,156 @@
                 }
             }, delay);
         });
+
+        // Preserve horizontal scroll position on mobile filter pills across page loads
+        document.querySelectorAll('.mobile-scroll-pills').forEach(function(pillBar, idx) {
+            const key = 'pill_scroll_' + window.location.pathname + '_' + idx;
+            const savedScroll = sessionStorage.getItem(key);
+            if (savedScroll !== null) {
+                pillBar.scrollLeft = parseInt(savedScroll, 10) || 0;
+            } else {
+                const activeLink = pillBar.querySelector('.nav-link.active');
+                if (activeLink) {
+                    activeLink.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+                }
+            }
+            pillBar.querySelectorAll('.nav-link').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    sessionStorage.setItem(key, String(pillBar.scrollLeft));
+                });
+            });
+        });
     </script>
+
+    @auth
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="mobile-bottom-nav d-lg-none no-print" aria-label="Mobile Navigation">
+            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="bi bi-speedometer2"></i>
+                <span>Home</span>
+            </a>
+            <a href="{{ route('orders.index') }}" class="{{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active' : '' }}">
+                <i class="bi bi-receipt"></i>
+                <span>Orders</span>
+            </a>
+            <a href="{{ route('orders.create') }}" class="mobile-nav-cta">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>New Order</span>
+            </a>
+            <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+            <button type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMoreDrawer" aria-controls="mobileMoreDrawer" aria-label="Open menu">
+                <i class="bi bi-grid"></i>
+                <span>Menu</span>
+            </button>
+        </nav>
+
+        <!-- Mobile Side-Sliding Navigation Drawer -->
+        <div class="offcanvas offcanvas-start no-print d-lg-none" tabindex="-1" id="mobileMoreDrawer" aria-labelledby="mobileMoreDrawerLabel" style="width: min(85vw, 320px);">
+            <div class="offcanvas-header border-bottom py-3">
+                <div>
+                    <div class="fw-bold fs-5">{{ \App\Models\Setting::get('shop_name', 'Laundry man') }}</div>
+                    <small class="text-muted">{{ auth()->user()->name }} &bull; {{ ucfirst(auth()->user()->role) }}</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column py-3">
+                <div class="d-grid gap-2 mb-3">
+                    <a href="{{ route('orders.create') }}" class="btn btn-primary fw-semibold justify-content-start">
+                        <i class="bi bi-plus-circle-fill"></i> New Order
+                    </a>
+                </div>
+
+                <div class="small text-muted fw-semibold text-uppercase mb-2" id="mobileMoreDrawerLabel">Navigation</div>
+                <div class="list-group list-group-flush mb-3">
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center gap-2 {{ request()->routeIs('dashboard') ? 'active fw-semibold' : '' }}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="{{ route('orders.index') }}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center gap-2 {{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active fw-semibold' : '' }}">
+                        <i class="bi bi-receipt"></i> Orders
+                    </a>
+                    <a href="{{ route('customers.index') }}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center gap-2 {{ request()->routeIs('customers.*') ? 'active fw-semibold' : '' }}">
+                        <i class="bi bi-people"></i> Customers
+                    </a>
+                    <a href="{{ route('sms.index') }}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center gap-2 {{ request()->routeIs('sms.*') ? 'active fw-semibold' : '' }}">
+                        <i class="bi bi-chat-dots"></i> SMS Logs
+                    </a>
+                    <a href="{{ route('track.index') }}" target="_blank" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center gap-2">
+                        <i class="bi bi-qr-code-scan"></i> Customer Tracker
+                    </a>
+                </div>
+
+                <div class="small text-muted fw-semibold text-uppercase mb-2">Reports</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <a href="{{ route('reports.daily') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-calendar-day"></i> Daily
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('reports.monthly') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-calendar-month"></i> Monthly
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('reports.unpaid') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-exclamation-triangle text-danger"></i> Unpaid
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('reports.service-mix') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-pie-chart"></i> Services
+                        </a>
+                    </div>
+                </div>
+
+                @if(auth()->user()->isOwner())
+                <div class="small text-muted fw-semibold text-uppercase mb-2">Admin</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <a href="{{ route('services.index') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-tags"></i> Prices
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('staff.index') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-person-badge"></i> Staff
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('settings.index') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-sliders"></i> Settings
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ route('settings.activity-logs') }}" class="btn btn-sm btn-outline-secondary w-100 justify-content-start">
+                            <i class="bi bi-clock-history"></i> Logs
+                        </a>
+                    </div>
+                </div>
+                @endif
+
+                <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" data-bs-dismiss="offcanvas" onclick="startSystemTutorial()">
+                        <i class="bi bi-question-circle"></i> Tutorial
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" onclick="setAppTheme(document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark')">
+                        <i class="bi bi-circle-half"></i> Theme
+                    </button>
+                    <form action="{{ route('logout') }}" method="POST" class="w-100">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="bi bi-box-arrow-right"></i> Sign Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @include('partials.tutorial')
+    @endauth
 
     @stack('scripts')
 </body>

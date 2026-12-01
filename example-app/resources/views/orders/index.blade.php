@@ -9,14 +9,14 @@
         <p class="text-muted mb-0">Search, track, and update laundry orders across their lifecycle.</p>
     </div>
     <div class="col-md-6 text-md-end mt-3 mt-md-0">
-        <a href="{{ route('orders.create') }}" class="btn btn-primary fw-semibold">
+        <a href="{{ route('orders.create') }}" class="btn btn-primary fw-semibold w-100 w-md-auto">
             <i class="bi bi-plus-circle me-1"></i> New Laundry Order
         </a>
     </div>
 </div>
 
 <!-- Status Filter Tabs -->
-<ul class="nav nav-pills mb-3 border-bottom pb-3 gap-1">
+<ul class="nav nav-pills mobile-scroll-pills mb-3 border-bottom pb-3 gap-1">
     <li class="nav-item">
         <a class="nav-link {{ $status === 'all' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'all', 'search' => $search, 'date' => $date]) }}">
             All Orders <span class="badge {{ $status === 'all' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['all'] }}</span>
@@ -76,9 +76,75 @@
     </div>
 </search>
 
-<!-- Orders Table -->
+<!-- Mobile Orders Cards -->
+<div class="d-md-none d-flex flex-column gap-2 mb-3">
+    @forelse($orders as $order)
+        @php
+            $nextStatus = match($order->status) {
+                'received' => ['status' => 'in_progress', 'label' => 'Start Wash', 'icon' => 'bi-play-fill'],
+                'in_progress' => ['status' => 'ready', 'label' => 'Mark Ready', 'icon' => 'bi-check2'],
+                'ready' => ['status' => 'claimed', 'label' => 'Mark Claimed', 'icon' => 'bi-bag-check'],
+                default => null,
+            };
+        @endphp
+        <article class="card shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <a href="{{ route('orders.show', $order) }}" class="fw-bold text-decoration-none fs-6">{{ $order->order_no }}</a>
+                        <div class="fw-semibold">{{ $order->customer->name ?? 'N/A' }}</div>
+                        <small class="text-muted"><i class="bi bi-telephone"></i> {{ $order->customer->phone ?? '' }}</small>
+                    </div>
+                    <span class="badge {{ $order->status_badge_class }}">{{ $order->status_label }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small bg-surface-elevated rounded p-2 mb-2">
+                    <span>Total: <strong>₱{{ number_format($order->total, 2) }}</strong></span>
+                    <span>
+                        @if($order->balance <= 0)
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Fully Paid</span>
+                        @else
+                            Balance: <strong class="text-danger">₱{{ number_format($order->balance, 2) }}</strong>
+                        @endif
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    @if($nextStatus)
+                        <form action="{{ route('orders.status', $order) }}" method="POST" class="flex-grow-1">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="status" value="{{ $nextStatus['status'] }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                                <i class="bi {{ $nextStatus['icon'] }}"></i> {{ $nextStatus['label'] }}
+                            </button>
+                        </form>
+                    @endif
+                    <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                        <i class="bi bi-eye"></i> View
+                    </a>
+                    <a href="{{ route('orders.receipt', $order) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-printer"></i>
+                    </a>
+                    <form action="{{ route('orders.destroy', $order) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to permanently delete Order #{{ $order->order_no }}? This action cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Order">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    @empty
+        <div class="card shadow-sm p-4 text-center text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            No orders found matching the filter criteria.
+        </div>
+    @endforelse
+</div>
+
+<!-- Orders Table (Desktop) -->
 <article class="card shadow-sm">
-    <div class="table-responsive">
+    <div class="table-responsive d-none d-md-block">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>

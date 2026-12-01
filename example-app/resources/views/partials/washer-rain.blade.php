@@ -10,9 +10,13 @@
         position: absolute;
         top: -60px;
         color: var(--text-main);
-        opacity: 0.065;
+        opacity: 0.14;
         will-change: transform;
         animation: washer-fall linear infinite;
+    }
+    [data-bs-theme="dark"] .washer-drop,
+    [data-theme="dark"] .washer-drop {
+        opacity: 0.18;
     }
     @keyframes washer-fall {
         0% { transform: translateY(-60px) rotate(0deg); }
@@ -57,7 +61,7 @@
     @endphp
     @foreach($washers as $w)
         <div class="washer-drop" style="left: {{ $w['left'] }}; width: {{ $w['size'] }}px; height: {{ $w['size'] }}px; animation-duration: {{ $w['dur'] }}; animation-delay: {{ $w['delay'] }};">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%">
                 <rect x="3" y="2" width="18" height="20" rx="2.5"/>
                 <line x1="3" y1="6.5" x2="21" y2="6.5"/>
                 <circle cx="6.5" cy="4.25" r="0.75" fill="currentColor"/>
