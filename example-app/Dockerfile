@@ -9,8 +9,8 @@ RUN composer install \
     --optimize-autoloader \
     --no-scripts
 
-# Stage 2: FrankenPHP production container
-FROM dunglas/frankenphp:latest-alpine
+# Stage 2: FrankenPHP production container (PHP 8.4+ required by Laravel 13)
+FROM dunglas/frankenphp:php8.4-alpine
 
 WORKDIR /app
 
