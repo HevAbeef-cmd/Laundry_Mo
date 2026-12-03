@@ -9,7 +9,7 @@
         <p class="text-muted mb-0">Manage customer records, contact numbers, and SMS notification preferences.</p>
     </div>
     <div class="col-md-6 text-md-end mt-3 mt-md-0">
-        <a href="{{ route('customers.create') }}" class="btn btn-primary fw-semibold w-100 w-md-auto">
+        <a href="{{ route('customers.create') }}" class="btn btn-primary fw-semibold">
             <i class="bi bi-person-plus me-1"></i> Register New Customer
         </a>
     </div>

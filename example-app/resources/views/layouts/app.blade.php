@@ -296,6 +296,84 @@
             left: -140px;
             top: 90px;
         }
+        /* Desktop Left Sidebar Navigation */
+        .app-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            z-index: 1020;
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-subtle);
+            box-shadow: 1px 0 6px rgba(0, 0, 0, 0.04);
+        }
+        .app-sidebar .navbar-brand {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            font-size: clamp(1.02rem, 1.3vw, 1.45rem);
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        .app-navbar .navbar-brand {
+            max-width: 100%;
+            font-size: clamp(1rem, 4.5vw, 1.35rem);
+            white-space: normal;
+            text-align: center;
+        }
+        .sidebar-scroll {
+            overflow-y: auto;
+            flex: 1 1 auto;
+        }
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.55rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.92rem;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .sidebar-nav-link:hover {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-main);
+        }
+        .sidebar-nav-link.active {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-main);
+            font-weight: 700;
+            border-left: 3px solid var(--brand-primary);
+        }
+        .sidebar-sub-link {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.42rem 0.85rem 0.42rem 2.15rem;
+            border-radius: 0.45rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .sidebar-sub-link:hover,
+        .sidebar-sub-link.active {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        @media (min-width: 992px) {
+            body.has-sidebar main,
+            body.has-sidebar .footer {
+                margin-left: 250px;
+                width: calc(100% - 250px);
+            }
+        }
         main {
             position: relative;
             z-index: 1;
@@ -304,7 +382,13 @@
             body {
                 background-image: none !important;
             }
-            .app-bg-decor {
+            body.has-sidebar main,
+            body.has-sidebar .footer {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .app-bg-decor,
+            .app-sidebar {
                 display: none !important;
             }
         }
@@ -879,126 +963,110 @@
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="@auth has-sidebar @endauth">
     @auth
     <div class="app-bg-decor no-print" aria-hidden="true"></div>
-    <header class="app-navbar no-print">
-        <nav class="navbar navbar-expand-lg px-3 px-lg-4 py-2">
+
+    <!-- Desktop Left Sidebar Navigation -->
+    <aside class="app-sidebar d-none d-lg-flex flex-column p-3 no-print" aria-label="Main Sidebar Navigation">
+        <div class="pb-3 mb-3 border-bottom">
+            <a class="navbar-brand text-decoration-none" href="{{ route('dashboard') }}">
+                <span>{{ \App\Models\Setting::get('shop_name', 'Laundry man') }}</span>
+            </a>
+        </div>
+
+        <a class="btn nav-cta-btn w-100 mb-3 justify-content-center" href="{{ route('orders.create') }}">
+            <i class="bi bi-plus-circle-fill"></i> New Order
+        </a>
+
+        <div class="sidebar-scroll d-flex flex-column gap-1 pe-1">
+            <a class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a id="navOrdersLink" class="sidebar-nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active' : '' }}" href="{{ route('orders.index') }}">
+                <i class="bi bi-receipt"></i> Orders
+            </a>
+            <a id="navCustomersLink" class="sidebar-nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
+                <i class="bi bi-people"></i> Customers
+            </a>
+            <a id="navSmsLink" class="sidebar-nav-link {{ request()->routeIs('sms.*') ? 'active' : '' }}" href="{{ route('sms.index') }}">
+                <i class="bi bi-chat-dots"></i> SMS Logs
+            </a>
+
+            <!-- Reports Submenu -->
+            <a id="navReportsLink" class="sidebar-nav-link justify-content-between {{ request()->routeIs('reports.*') ? 'active' : '' }}" data-bs-toggle="collapse" href="#sidebarReports" role="button" aria-expanded="{{ request()->routeIs('reports.*') ? 'true' : 'false' }}" aria-controls="sidebarReports">
+                <span class="d-flex align-items-center gap-2"><i class="bi bi-graph-up"></i> Reports</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse {{ request()->routeIs('reports.*') ? 'show' : '' }}" id="sidebarReports">
+                <a class="sidebar-sub-link {{ request()->routeIs('reports.daily') ? 'active' : '' }}" href="{{ route('reports.daily') }}"><i class="bi bi-calendar-day"></i> Daily Sales</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('reports.monthly') ? 'active' : '' }}" href="{{ route('reports.monthly') }}"><i class="bi bi-calendar-month"></i> Monthly Sales</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('reports.service-mix') ? 'active' : '' }}" href="{{ route('reports.service-mix') }}"><i class="bi bi-pie-chart"></i> Service Mix</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('reports.unpaid') ? 'active' : '' }}" href="{{ route('reports.unpaid') }}"><i class="bi bi-exclamation-triangle text-danger"></i> Unpaid Balances</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('reports.sms-usage') ? 'active' : '' }}" href="{{ route('reports.sms-usage') }}"><i class="bi bi-phone"></i> SMS Usage</a>
+            </div>
+
+            @if(auth()->user()->isOwner())
+            <!-- Admin Submenu -->
+            <a id="navAdminLink" class="sidebar-nav-link justify-content-between {{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'active' : '' }}" data-bs-toggle="collapse" href="#sidebarAdmin" role="button" aria-expanded="{{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'true' : 'false' }}" aria-controls="sidebarAdmin">
+                <span class="d-flex align-items-center gap-2"><i class="bi bi-gear"></i> Admin</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse {{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'show' : '' }}" id="sidebarAdmin">
+                <a class="sidebar-sub-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}"><i class="bi bi-tags"></i> Services &amp; Prices</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('staff.*') ? 'active' : '' }}" href="{{ route('staff.index') }}"><i class="bi bi-person-badge"></i> Staff Accounts</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('settings.index') ? 'active' : '' }}" href="{{ route('settings.index') }}"><i class="bi bi-sliders"></i> Shop &amp; SMS Settings</a>
+                <a class="sidebar-sub-link {{ request()->routeIs('settings.activity-logs') ? 'active' : '' }}" href="{{ route('settings.activity-logs') }}"><i class="bi bi-clock-history"></i> Activity Logs</a>
+            </div>
+            @endif
+        </div>
+
+        <div class="mt-auto pt-3 border-top d-flex flex-column gap-2">
+            <a id="navTrackerBtn" href="{{ route('track.index') }}" target="_blank" class="btn btn-sm btn-outline-primary w-100 justify-content-center">
+                <i class="bi bi-qr-code-scan"></i> Customer Tracker
+            </a>
+
+            <div class="d-flex gap-2">
+                <div class="dropdown flex-grow-1">
+                    <button class="btn btn-sm btn-outline-secondary w-100" id="themeToggleBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Theme">
+                        <i class="bi bi-sun-fill" id="themeIcon"></i> Theme
+                    </button>
+                    <ul class="dropdown-menu shadow-sm">
+                        <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('light')"><i class="bi bi-sun-fill text-warning"></i> Light</button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('dark')"><i class="bi bi-moon-stars-fill text-info"></i> Dark</button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('system')"><i class="bi bi-laptop"></i> System Match</button></li>
+                    </ul>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" onclick="startSystemTutorial()" title="Start System Tutorial">
+                    <i class="bi bi-question-circle"></i> Tutorial
+                </button>
+            </div>
+
+            <div class="bg-surface-elevated rounded p-2 border">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div class="text-truncate">
+                        <div class="fw-semibold small text-truncate">{{ auth()->user()->name }}</div>
+                        <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ auth()->user()->email }}</div>
+                    </div>
+                    <span class="badge {{ auth()->user()->isOwner() ? 'bg-danger' : 'bg-secondary' }}">{{ ucfirst(auth()->user()->role) }}</span>
+                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                        <i class="bi bi-box-arrow-right"></i> Sign Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Top Header (Phone/Tablet Only) -->
+    <header class="app-navbar d-lg-none no-print">
+        <nav class="navbar px-3 py-2">
             <div class="container-fluid px-0">
-                <a class="navbar-brand mx-auto mx-lg-0" href="{{ route('dashboard') }}">
+                <a class="navbar-brand mx-auto" href="{{ route('dashboard') }}">
                     <span>{{ \App\Models\Setting::get('shop_name', 'Laundry man') }}</span>
                 </a>
-
-                <div class="collapse navbar-collapse d-none d-lg-flex" id="mainNavbar">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                                <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item ms-lg-1 me-lg-2 my-1 my-lg-0">
-                            <a class="btn btn-sm nav-cta-btn d-inline-flex align-items-center" href="{{ route('orders.create') }}">
-                                <i class="bi bi-plus-circle-fill me-1"></i> New Order
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a id="navOrdersLink" class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('orders.create') ? 'active' : '' }}" href="{{ route('orders.index') }}">
-                                <i class="bi bi-receipt me-1"></i> Orders
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a id="navCustomersLink" class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
-                                <i class="bi bi-people me-1"></i> Customers
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a id="navSmsLink" class="nav-link {{ request()->routeIs('sms.*') ? 'active' : '' }}" href="{{ route('sms.index') }}">
-                                <i class="bi bi-chat-dots me-1"></i> SMS Logs
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a id="navReportsLink" class="nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-graph-up me-1"></i> Reports
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('reports.daily') }}"><i class="bi bi-calendar-day me-2 text-primary"></i>Daily Sales</a></li>
-                                <li><a class="dropdown-item" href="{{ route('reports.monthly') }}"><i class="bi bi-calendar-month me-2 text-primary"></i>Monthly Sales</a></li>
-                                <li><a class="dropdown-item" href="{{ route('reports.service-mix') }}"><i class="bi bi-pie-chart me-2 text-primary"></i>Service Mix</a></li>
-                                <li><a class="dropdown-item" href="{{ route('reports.unpaid') }}"><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Unpaid Balances</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ route('reports.sms-usage') }}"><i class="bi bi-phone me-2 text-info"></i>SMS Usage & Cost</a></li>
-                            </ul>
-                        </li>
-                        @if(auth()->user()->isOwner())
-                        <li class="nav-item dropdown">
-                            <a id="navAdminLink" class="nav-link dropdown-toggle {{ request()->routeIs('services.*', 'staff.*', 'settings.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-gear me-1"></i> Admin
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('services.index') }}"><i class="bi bi-tags me-2 text-primary"></i>Services & Prices</a></li>
-                                <li><a class="dropdown-item" href="{{ route('staff.index') }}"><i class="bi bi-person-badge me-2 text-primary"></i>Staff Accounts</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ route('settings.index') }}"><i class="bi bi-sliders me-2 text-primary"></i>Shop & SMS Settings</a></li>
-                                <li><a class="dropdown-item" href="{{ route('settings.activity-logs') }}"><i class="bi bi-clock-history me-2 text-primary"></i>Activity Logs</a></li>
-                            </ul>
-                        </li>
-                        @endif
-                    </ul>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 mt-2 mt-lg-0 border-top border-lg-0 justify-content-between justify-content-lg-end">
-                        <div class="d-flex align-items-center gap-2">
-                            <!-- Dark Mode Toggle (visual-design/dark-mode.md) -->
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-outline-secondary border-0 d-flex align-items-center gap-1" id="themeToggleBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Theme">
-                                    <i class="bi bi-sun-fill" id="themeIcon"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm">
-                                    <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('light')"><i class="bi bi-sun-fill text-warning"></i> Light</button></li>
-                                    <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('dark')"><i class="bi bi-moon-stars-fill text-info"></i> Dark</button></li>
-                                    <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" onclick="setAppTheme('system')"><i class="bi bi-laptop"></i> System Match</button></li>
-                                </ul>
-                            </div>
-
-                            <!-- Tutorial Trigger Button -->
-                            <button type="button" class="btn btn-sm btn-outline-secondary border-0 d-inline-flex align-items-center gap-1" onclick="startSystemTutorial()" title="Start System Tutorial">
-                                <i class="bi bi-question-circle"></i>
-                                <span class="d-inline d-lg-none d-xl-inline">Tutorial</span>
-                            </button>
-
-                            <!-- Customer Tracker Link -->
-                            <a id="navTrackerBtn" href="{{ route('track.index') }}" target="_blank" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
-                                <i class="bi bi-qr-code-scan me-1"></i> <span class="d-none d-sm-inline">Customer Tracker</span><span class="d-inline d-sm-none">Tracker</span>
-                            </a>
-                        </div>
-
-                        <!-- User Profile Menu -->
-                        <div class="dropdown">
-                            <button class="btn btn-sm btn-light border d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle text-primary"></i>
-                                <span class="fw-semibold">{{ auth()->user()->name }}</span>
-                                <span class="badge {{ auth()->user()->isOwner() ? 'bg-danger' : 'bg-secondary' }}">{{ ucfirst(auth()->user()->role) }}</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li><h6 class="dropdown-header">{{ auth()->user()->email }}</h6></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2" onclick="startSystemTutorial()">
-                                        <i class="bi bi-question-circle text-primary"></i> System Tutorial
-                                    </button>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <form action="{{ route('logout') }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
-                                            <i class="bi bi-box-arrow-right"></i> Sign Out
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
             </div>
         </nav>
     </header>
@@ -1165,6 +1233,22 @@
                     spinner.setAttribute('aria-hidden', 'true');
                     submitBtn.prepend(spinner);
                 }
+            }
+        });
+
+        // Auto-adjust store name font size to fit container width cleanly
+        document.querySelectorAll('.app-sidebar .navbar-brand, .app-navbar .navbar-brand').forEach(function(brand) {
+            const maxPx = brand.closest('.app-sidebar') ? 22 : 20;
+            const minPx = 13;
+            let size = maxPx;
+            brand.style.fontSize = size + 'px';
+            brand.style.whiteSpace = 'nowrap';
+            while (brand.scrollWidth > brand.clientWidth && size > minPx) {
+                size -= 0.5;
+                brand.style.fontSize = size + 'px';
+            }
+            if (brand.scrollWidth > brand.clientWidth) {
+                brand.style.whiteSpace = 'normal';
             }
         });
 

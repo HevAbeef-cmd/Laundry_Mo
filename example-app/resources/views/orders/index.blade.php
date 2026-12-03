@@ -9,7 +9,7 @@
         <p class="text-muted mb-0">Search, track, and update laundry orders across their lifecycle.</p>
     </div>
     <div class="col-md-6 text-md-end mt-3 mt-md-0">
-        <a href="{{ route('orders.create') }}" class="btn btn-primary fw-semibold w-100 w-md-auto">
+        <a href="{{ route('orders.create') }}" class="btn btn-primary fw-semibold">
             <i class="bi bi-plus-circle me-1"></i> New Laundry Order
         </a>
     </div>
@@ -18,32 +18,32 @@
 <!-- Status Filter Tabs -->
 <ul class="nav nav-pills mobile-scroll-pills mb-3 border-bottom pb-3 gap-1">
     <li class="nav-item">
-        <a class="nav-link {{ $status === 'all' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'all', 'search' => $search, 'date' => $date]) }}">
+        <a class="nav-link {{ $status === 'all' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'all', 'search' => $search, 'period' => $period]) }}">
             All Orders <span class="badge {{ $status === 'all' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['all'] }}</span>
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{ $status === 'received' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'received', 'search' => $search, 'date' => $date]) }}">
+        <a class="nav-link {{ $status === 'received' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'received', 'search' => $search, 'period' => $period]) }}">
             Received <span class="badge {{ $status === 'received' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['received'] }}</span>
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{ $status === 'in_progress' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'in_progress', 'search' => $search, 'date' => $date]) }}">
+        <a class="nav-link {{ $status === 'in_progress' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'in_progress', 'search' => $search, 'period' => $period]) }}">
             In Progress <span class="badge {{ $status === 'in_progress' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['in_progress'] }}</span>
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{ $status === 'ready' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'ready', 'search' => $search, 'date' => $date]) }}">
+        <a class="nav-link {{ $status === 'ready' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'ready', 'search' => $search, 'period' => $period]) }}">
             Ready for Pickup <span class="badge {{ $status === 'ready' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['ready'] }}</span>
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{ $status === 'claimed' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'claimed', 'search' => $search, 'date' => $date]) }}">
+        <a class="nav-link {{ $status === 'claimed' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'claimed', 'search' => $search, 'period' => $period]) }}">
             Claimed <span class="badge {{ $status === 'claimed' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['claimed'] }}</span>
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{ $status === 'cancelled' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'cancelled', 'search' => $search, 'date' => $date]) }}">
+        <a class="nav-link {{ $status === 'cancelled' ? 'active' : '' }}" href="{{ route('orders.index', ['status' => 'cancelled', 'search' => $search, 'period' => $period]) }}">
             Cancelled <span class="badge {{ $status === 'cancelled' ? 'bg-secondary-subtle text-body' : 'bg-body-secondary text-body' }} ms-1">{{ $statusCounts['cancelled'] }}</span>
         </a>
     </li>
@@ -62,13 +62,18 @@
             </div>
             <div class="col-md-4">
                 <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-calendar"></i></span>
-                    <input type="date" name="date" class="form-control" value="{{ $date }}">
+                    <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
+                    <select name="period" class="form-select" aria-label="Filter by period" onchange="this.form.submit()">
+                        <option value="all" {{ $period === 'all' ? 'selected' : '' }}>All Time</option>
+                        <option value="daily" {{ $period === 'daily' ? 'selected' : '' }}>Daily (Today)</option>
+                        <option value="weekly" {{ $period === 'weekly' ? 'selected' : '' }}>Weekly (This Week)</option>
+                        <option value="monthly" {{ $period === 'monthly' ? 'selected' : '' }}>Monthly (This Month)</option>
+                    </select>
                 </div>
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
-                @if($search || $date || $status !== 'all')
+                @if($search || $period !== 'all' || $status !== 'all')
                     <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary" title="Reset Filters"><i class="bi bi-x-circle"></i></a>
                 @endif
             </div>

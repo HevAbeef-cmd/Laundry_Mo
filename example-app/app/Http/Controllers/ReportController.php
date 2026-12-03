@@ -48,7 +48,7 @@ class ReportController extends Controller
         // Recent orders
         $recentOrders = Order::with(['customer', 'creator'])
             ->latest()
-            ->limit(10)
+            ->limit(5)
             ->get();
 
         return view('dashboard', compact(

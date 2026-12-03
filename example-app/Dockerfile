@@ -1,0 +1,41 @@
+# Stage 1: Install production Composer dependencies
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-scripts
+
+# Stage 2: FrankenPHP production container
+FROM dunglas/frankenphp:latest-alpine
+
+WORKDIR /app
+
+# Install system CA certificates & required PHP extensions for Laravel, PostgreSQL, and QR generation
+RUN apk add --no-cache ca-certificates && install-php-extensions \
+    pdo_pgsql \
+    pdo_sqlite \
+    bcmath \
+    gd \
+    opcache \
+    zip
+
+# Copy application source and production vendor dependencies
+COPY . /app
+COPY --from=vendor /app/vendor /app/vendor
+
+# Copy FrankenPHP Caddyfile
+COPY Caddyfile /etc/caddy/Caddyfile
+
+# Ensure writable permissions for storage and bootstrap cache
+RUN mkdir -p /app/storage/framework/cache/data \
+             /app/storage/framework/sessions \
+             /app/storage/framework/views \
+             /app/storage/logs \
+             /app/bootstrap/cache \
+    && chown -R www-data:www-data /app/storage /app/bootstrap/cache
+
+EXPOSE 80

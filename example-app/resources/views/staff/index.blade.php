@@ -8,7 +8,7 @@
         <h3 class="fw-bold mb-1"><i class="bi bi-person-badge me-2 text-primary"></i>Staff & User Accounts</h3>
         <p class="text-muted mb-0">Manage system access roles, staff members, and account credentials.</p>
     </div>
-    <button type="button" class="btn btn-primary fw-semibold w-100 w-sm-auto text-nowrap" id="openCreateStaffBtn">
+    <button type="button" class="btn btn-primary fw-semibold text-nowrap" id="openCreateStaffBtn">
         <i class="bi bi-person-plus me-1"></i> Add Staff Account
     </button>
 </div>

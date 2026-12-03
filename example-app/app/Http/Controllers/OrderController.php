@@ -22,7 +22,7 @@ class OrderController extends Controller
     {
         $status = $request->input('status', 'all');
         $search = $request->input('search');
-        $date = $request->input('date');
+        $period = $request->input('period', 'all');
 
         $query = Order::with('customer')
             ->latest();
@@ -46,11 +46,15 @@ class OrderController extends Controller
             });
         }
 
-        if ($date) {
-            $query->whereDate('created_at', $date);
+        if ($period === 'daily') {
+            $query->whereDate('created_at', today());
+        } elseif ($period === 'weekly') {
+            $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+        } elseif ($period === 'monthly') {
+            $query->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month);
         }
 
-        $orders = $query->paginate(15)->withQueryString();
+        $orders = $query->paginate(10)->withQueryString();
 
         $rawCounts = Order::selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status')->toArray();
         $statusCounts = [
@@ -62,7 +66,7 @@ class OrderController extends Controller
             'cancelled' => (int)($rawCounts['cancelled'] ?? 0),
         ];
 
-        return view('orders.index', compact('orders', 'status', 'search', 'date', 'statusCounts'));
+        return view('orders.index', compact('orders', 'status', 'search', 'period', 'statusCounts'));
     }
 
     public function create(Request $request)

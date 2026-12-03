@@ -40,14 +40,45 @@
                                 <span class="text-muted">System / Public</span>
                             @endif
                         </td>
-                        <td class="fw-bold text-dark">{{ $log->action }}</td>
+                        <td class="fw-bold">{{ $log->action }}</td>
                         <td><span class="badge bg-light text-dark border">{{ $log->entity ?? '—' }}</span></td>
                         <td>{{ $log->entity_id ?? '—' }}</td>
-                        <td class="small font-monospace" style="max-width: 300px;">
-                            @if($log->meta)
-                                {{ json_encode($log->meta) }}
+                        <td class="small" style="min-width: 220px;">
+                            @if(is_array($log->meta) && count($log->meta) > 0)
+                                @php $meta = $log->meta; @endphp
+                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                    @if(isset($meta['from'], $meta['to']))
+                                        <span class="badge bg-surface-elevated text-body border fw-normal">
+                                            {{ ucwords(str_replace('_', ' ', $meta['from'])) }}
+                                        </span>
+                                        <i class="bi bi-arrow-right text-muted"></i>
+                                        <span class="badge bg-surface-elevated text-body border fw-semibold">
+                                            {{ ucwords(str_replace('_', ' ', $meta['to'])) }}
+                                        </span>
+                                        @php unset($meta['from'], $meta['to']); @endphp
+                                    @endif
+
+                                    @foreach($meta as $key => $val)
+                                        @php
+                                            $label = ucwords(str_replace('_', ' ', $key));
+                                            $moneyKeys = ['amount', 'total', 'new_balance', 'balance', 'subtotal', 'discount', 'express_fee'];
+                                            if (is_array($val)) {
+                                                $display = implode(', ', $val);
+                                            } elseif (in_array($key, $moneyKeys, true) && is_numeric($val)) {
+                                                $display = '₱' . number_format((float)$val, 2);
+                                            } elseif ($key === 'method') {
+                                                $display = ucwords(str_replace('_', ' ', (string)$val));
+                                            } else {
+                                                $display = (string)$val;
+                                            }
+                                        @endphp
+                                        <span class="badge bg-surface-elevated text-body border fw-normal text-wrap text-start">
+                                            <span class="text-muted">{{ $label }}:</span> <strong>{{ $display }}</strong>
+                                        </span>
+                                    @endforeach
+                                </div>
                             @else
-                                —
+                                <span class="text-muted">—</span>
                             @endif
                         </td>
                     </tr>
@@ -61,7 +92,7 @@
     </div>
 
     @if($logs->hasPages())
-        <div class="card-footer bg-white py-3">
+        <div class="card-footer bg-transparent py-3">
             {{ $logs->links('pagination::bootstrap-5') }}
         </div>
     @endif

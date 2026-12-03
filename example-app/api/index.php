@@ -1,10 +1,6 @@
 <?php
 
-// Temporarily display boot-level PHP errors while diagnosing Vercel 500
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
-
-// Ensure writable /tmp directories exist on Vercel's read-only serverless filesystem
+// Ensure writable /tmp directories exist on read-only serverless filesystems
 $tmpDirs = [
     '/tmp/bootstrap/cache',
     '/tmp/storage/framework/cache/data',
