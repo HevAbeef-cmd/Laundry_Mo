@@ -4,7 +4,8 @@
   "env": {
     "APP_ENV": "production",
     "APP_DEBUG": "false",
-    "CACHE_STORE": "database",
+    "CACHE_STORE": "file",
+    "VIEW_COMPILED_PATH": "/app/storage/framework/views",
     "SESSION_DRIVER": "cookie",
     "DB_SSLMODE": "require",
     "LOG_CHANNEL": "stderr"

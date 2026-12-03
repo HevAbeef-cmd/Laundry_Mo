@@ -34,11 +34,21 @@ COPY Caddyfile /etc/frankenphp/Caddyfile
 ENV XDG_CONFIG_HOME=/tmp/caddy-config \
     XDG_DATA_HOME=/tmp/caddy-data
 
+# Tune PHP OPcache for production container performance
+RUN { \
+        echo 'opcache.enable=1'; \
+        echo 'opcache.memory_consumption=128'; \
+        echo 'opcache.interned_strings_buffer=16'; \
+        echo 'opcache.max_accelerated_files=10000'; \
+        echo 'opcache.validate_timestamps=0'; \
+    } > /usr/local/etc/php/conf.d/opcache-prod.ini
+
 RUN mkdir -p /app/storage/framework/cache/data \
              /app/storage/framework/sessions \
              /app/storage/framework/views \
              /app/storage/logs \
              /app/bootstrap/cache \
+    && php artisan view:cache \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache
 
 EXPOSE 80
