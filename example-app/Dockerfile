@@ -27,10 +27,13 @@ RUN apk add --no-cache ca-certificates && install-php-extensions \
 COPY . /app
 COPY --from=vendor /app/vendor /app/vendor
 
-# Copy FrankenPHP Caddyfile
-COPY Caddyfile /etc/caddy/Caddyfile
+# Copy FrankenPHP Caddyfile to FrankenPHP's expected config path
+COPY Caddyfile /etc/frankenphp/Caddyfile
 
-# Ensure writable permissions for storage and bootstrap cache
+# Ensure Caddy/FrankenPHP state and Laravel caches use writable directories
+ENV XDG_CONFIG_HOME=/tmp/caddy-config \
+    XDG_DATA_HOME=/tmp/caddy-data
+
 RUN mkdir -p /app/storage/framework/cache/data \
              /app/storage/framework/sessions \
              /app/storage/framework/views \
@@ -39,3 +42,5 @@ RUN mkdir -p /app/storage/framework/cache/data \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache
 
 EXPOSE 80
+
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
