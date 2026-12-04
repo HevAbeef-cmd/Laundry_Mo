@@ -1132,9 +1132,12 @@
     </main>
 
     <footer class="footer bg-surface border-top py-1 text-center text-muted no-print mt-auto" style="font-size: 0.78rem; line-height: 1.3;">
-        <div class="container-fluid px-lg-4 d-flex flex-column flex-sm-row justify-content-between align-items-center">
+        <div class="container-fluid px-lg-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-1">
             <span>&copy; {{ date('Y') }} {{ \App\Models\Setting::get('shop_name', 'Laundry man') }} — Management System</span>
-            <span>Built with Modern Web Standards &bull; Automated SMS &bull; Live Tracker</span>
+            <span>
+                <a href="{{ route('privacy') }}" class="text-muted text-decoration-underline">Privacy Policy</a>
+                &bull; Automated SMS &bull; Live Tracker
+            </span>
         </div>
     </footer>
 

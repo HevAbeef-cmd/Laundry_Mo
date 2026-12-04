@@ -73,7 +73,14 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-8">
                             <label for="sms_api_key" class="form-label fw-semibold">API Key / Auth Token</label>
-                            <input type="password" class="form-control font-monospace" id="sms_api_key" name="sms_api_key" value="{{ old('sms_api_key', $settings['sms_api_key']) }}" placeholder="Enter provider API key">
+                            <input type="password" class="form-control font-monospace" id="sms_api_key" name="sms_api_key" value="" autocomplete="new-password"
+                                placeholder="{{ $settings['has_sms_api_key'] ? 'Saved (' . $settings['sms_api_key_masked'] . ') — leave blank to keep' : 'Enter provider API key' }}">
+                            @if($settings['has_sms_api_key'])
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" id="clear_sms_api_key" name="clear_sms_api_key" value="1">
+                                    <label class="form-check-label small text-muted" for="clear_sms_api_key">Clear saved API key</label>
+                                </div>
+                            @endif
                         </div>
                         <div class="col-md-4">
                             <label for="sms_sender_name" class="form-label fw-semibold">Approved Sender Name</label>
@@ -83,7 +90,14 @@
 
                     <div class="mb-0">
                         <label for="sms_device_id" class="form-label fw-semibold">TextBee Device ID (if using TextBee)</label>
-                        <input type="text" class="form-control font-monospace" id="sms_device_id" name="sms_device_id" value="{{ old('sms_device_id', $settings['sms_device_id']) }}" placeholder="e.g. 64a8b...">
+                        <input type="password" class="form-control font-monospace" id="sms_device_id" name="sms_device_id" value="" autocomplete="new-password"
+                            placeholder="{{ $settings['has_sms_device_id'] ? 'Saved (' . $settings['sms_device_id_masked'] . ') — leave blank to keep' : 'e.g. 64a8b...' }}">
+                        @if($settings['has_sms_device_id'])
+                            <div class="form-check mt-1">
+                                <input class="form-check-input" type="checkbox" id="clear_sms_device_id" name="clear_sms_device_id" value="1">
+                                <label class="form-check-label small text-muted" for="clear_sms_device_id">Clear saved Device ID</label>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

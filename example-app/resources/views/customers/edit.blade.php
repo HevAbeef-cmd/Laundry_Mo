@@ -51,7 +51,7 @@
                                 Customer SMS Consent (Data Privacy Act of 2012 / RA 10173)
                             </label>
                             <div class="text-muted small mt-1">
-                                Unchecking this will prevent automatic SMS messages from being sent to this customer.
+                                Unchecking this will prevent automatic SMS messages from being sent to this customer. View our <a href="{{ route('privacy') }}" target="_blank" class="text-decoration-underline">Privacy Policy</a>.
                             </div>
                         </div>
                     </div>

@@ -52,7 +52,7 @@
                                 Customer SMS Consent (Data Privacy Act of 2012 / RA 10173)
                             </label>
                             <div class="text-muted small mt-1">
-                                Customer agrees to receive cellular SMS text updates regarding their laundry order intake, progress, and pickup availability.
+                                Customer agrees to receive cellular SMS text updates regarding their laundry order intake, progress, and pickup availability in accordance with our <a href="{{ route('privacy') }}" target="_blank" class="text-decoration-underline">Privacy Policy</a>.
                             </div>
                         </div>
                     </div>

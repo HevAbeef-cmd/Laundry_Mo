@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Models\SmsLog;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 class SmsService
 {
@@ -54,6 +55,25 @@ class SmsService
     public function dispatch(?int $orderId, ?int $customerId, string $phone, string $templateKey, string $message): SmsLog
     {
         $provider = Setting::get('sms_provider', config('services.sms.provider', 'simulator'));
+        $rateKey = 'sms-phone:' . preg_replace('/[^0-9]/', '', $phone);
+
+        if (RateLimiter::tooManyAttempts($rateKey, 2)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            return SmsLog::create([
+                'order_id' => $orderId,
+                'customer_id' => $customerId,
+                'phone' => $phone,
+                'template_key' => $templateKey,
+                'message' => $message,
+                'status' => 'failed',
+                'provider' => $provider,
+                'attempts' => 1,
+                'last_attempt_at' => now(),
+                'error' => "Rate limit exceeded for this number. Please wait {$seconds}s before sending another SMS.",
+            ]);
+        }
+
+        RateLimiter::hit($rateKey, 60);
 
         $log = SmsLog::create([
             'order_id' => $orderId,
@@ -93,6 +113,20 @@ class SmsService
     public function resend(SmsLog $log): bool
     {
         $provider = Setting::get('sms_provider', config('services.sms.provider', 'simulator'));
+        $rateKey = 'sms-phone:' . preg_replace('/[^0-9]/', '', $log->phone);
+
+        if (RateLimiter::tooManyAttempts($rateKey, 2)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            $log->update([
+                'status' => 'failed',
+                'last_attempt_at' => now(),
+                'error' => "Rate limit exceeded for this number. Please wait {$seconds}s before resending.",
+            ]);
+            return false;
+        }
+
+        RateLimiter::hit($rateKey, 60);
+
         $log->update([
             'attempts' => $log->attempts + 1,
             'last_attempt_at' => now(),

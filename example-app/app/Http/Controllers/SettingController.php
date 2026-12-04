@@ -8,17 +8,36 @@ use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
+    private function maskSecret(?string $value): string
+    {
+        if (empty($value)) {
+            return '';
+        }
+
+        $len = strlen($value);
+        if ($len <= 4) {
+            return str_repeat('•', $len);
+        }
+
+        return str_repeat('•', min(12, $len - 4)) . substr($value, -4);
+    }
+
     public function index()
     {
+        $apiKey = (string) Setting::get('sms_api_key', '');
+        $deviceId = (string) Setting::get('sms_device_id', '');
+
         $settings = [
             'shop_name' => Setting::get('shop_name', 'SparkleClean Laundry Shop'),
             'shop_address' => Setting::get('shop_address', '123 Rizal Avenue, Poblacion, City'),
             'shop_phone' => Setting::get('shop_phone', '+63 917 123 4567'),
             'receipt_footer' => Setting::get('receipt_footer', 'Thank you for choosing our laundry shop! Please bring this claim stub when picking up your garments.'),
             'sms_provider' => Setting::get('sms_provider', 'simulator'),
-            'sms_api_key' => Setting::get('sms_api_key', ''),
+            'has_sms_api_key' => $apiKey !== '',
+            'sms_api_key_masked' => $this->maskSecret($apiKey),
             'sms_sender_name' => Setting::get('sms_sender_name', 'SEMAPHORE'),
-            'sms_device_id' => Setting::get('sms_device_id', ''),
+            'has_sms_device_id' => $deviceId !== '',
+            'sms_device_id_masked' => $this->maskSecret($deviceId),
             'sms_triggers' => Setting::get('sms_triggers', [
                 'received' => true,
                 'in_progress' => false,
@@ -50,9 +69,17 @@ class SettingController extends Controller
         Setting::set('shop_phone', $validated['shop_phone']);
         Setting::set('receipt_footer', $validated['receipt_footer'] ?? '');
         Setting::set('sms_provider', $validated['sms_provider']);
-        Setting::set('sms_api_key', $validated['sms_api_key'] ?? '');
+        if ($request->boolean('clear_sms_api_key')) {
+            Setting::set('sms_api_key', '');
+        } elseif (!empty($validated['sms_api_key'])) {
+            Setting::set('sms_api_key', $validated['sms_api_key']);
+        }
         Setting::set('sms_sender_name', $validated['sms_sender_name'] ?? '');
-        Setting::set('sms_device_id', $validated['sms_device_id'] ?? '');
+        if ($request->boolean('clear_sms_device_id')) {
+            Setting::set('sms_device_id', '');
+        } elseif (!empty($validated['sms_device_id'])) {
+            Setting::set('sms_device_id', $validated['sms_device_id']);
+        }
 
         $triggers = [
             'received' => $request->has('sms_triggers.received'),

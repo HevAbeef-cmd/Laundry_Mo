@@ -33,6 +33,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/track', [TrackingController::class, 'index'])->name('track.index');
 Route::post('/track', [TrackingController::class, 'lookup'])->name('track.lookup');
 Route::get('/track/{token}', [TrackingController::class, 'show'])->name('track.show');
+Route::view('/privacy-policy', 'legal.privacy')->name('privacy');
 
 // Authenticated Staff & Owner routes
 Route::middleware(['auth'])->group(function () {
@@ -47,14 +48,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/orders/{order}/receipt', [ReceiptController::class, 'show'])->name('orders.receipt');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
-    Route::post('/orders/{order}/sms', [OrderController::class, 'sendSms'])->name('orders.sms.send');
+    Route::post('/orders/{order}/sms', [OrderController::class, 'sendSms'])->middleware('throttle:sms')->name('orders.sms.send');
 
     // Payments
     Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('orders.payments.store');
 
     // SMS Logs & Resend / Delete
     Route::get('/sms-logs', [SmsLogController::class, 'index'])->name('sms.index');
-    Route::post('/sms-logs/{sms_log}/resend', [SmsLogController::class, 'resend'])->name('sms.resend');
+    Route::post('/sms-logs/{sms_log}/resend', [SmsLogController::class, 'resend'])->middleware('throttle:sms')->name('sms.resend');
     Route::delete('/sms-logs/{sms_log}', [SmsLogController::class, 'destroy'])->name('sms.destroy');
     Route::post('/sms-logs/clear-all', [SmsLogController::class, 'clearAll'])->name('sms.clear-all');
 
@@ -84,7 +85,7 @@ Route::middleware(['auth'])->group(function () {
         // Settings, Audit Trail & Record Purge
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
-        Route::post('/settings/sms-test', [SettingController::class, 'testSms'])->name('settings.sms-test');
+        Route::post('/settings/sms-test', [SettingController::class, 'testSms'])->middleware('throttle:sms')->name('settings.sms-test');
         Route::post('/settings/purge', [SettingController::class, 'purge'])->name('settings.purge');
         Route::get('/settings/activity-logs', [SettingController::class, 'activityLogs'])->name('settings.activity-logs');
     });

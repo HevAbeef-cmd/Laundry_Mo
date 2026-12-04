@@ -357,7 +357,7 @@
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="mCustSmsConsent" checked>
             <label class="form-check-label small" for="mCustSmsConsent">
-                Customer consents to SMS order updates (RA 10173 Data Privacy Act).
+                Customer consents to SMS order updates (<a href="{{ route('privacy') }}" target="_blank" class="text-decoration-underline">Privacy Policy &amp; RA 10173</a>).
             </label>
         </div>
 

@@ -247,6 +247,11 @@
                         <a href="{{ route('track.index') }}" class="btn btn-outline-secondary w-100">
                             <i class="bi bi-qr-code-scan me-1"></i> Open Public Order Tracker
                         </a>
+                        <div class="mt-3">
+                            <a href="{{ route('privacy') }}" class="small text-muted text-decoration-underline">
+                                <i class="bi bi-shield-check me-1"></i>Privacy Policy (RA 10173)
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
