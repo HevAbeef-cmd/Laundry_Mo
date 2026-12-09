@@ -374,9 +374,82 @@
                 width: calc(100% - 250px);
             }
         }
+        /* Page Transitions & Dashboard Micro-Animations */
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(root) {
+            animation: vtFadeOut 160ms ease-out forwards;
+        }
+        ::view-transition-new(root) {
+            animation: vtFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes vtFadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to   { opacity: 0; transform: translateY(-6px); }
+        }
+        @keyframes vtFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes cardRise {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         main {
             position: relative;
             z-index: 1;
+            animation: pageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: opacity 150ms ease, transform 150ms ease;
+        }
+        main.page-leaving {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        main .card {
+            animation: cardRise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+        }
+        main .row > *:nth-child(1) .card { animation-delay: 25ms; }
+        main .row > *:nth-child(2) .card { animation-delay: 55ms; }
+        main .row > *:nth-child(3) .card { animation-delay: 85ms; }
+        main .row > *:nth-child(4) .card { animation-delay: 115ms; }
+        main .row > *:nth-child(5) .card { animation-delay: 145ms; }
+        main .row > *:nth-child(6) .card { animation-delay: 175ms; }
+
+        main .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.06) !important;
+        }
+        main .list-group-item {
+            transition: padding-left 0.18s ease, background-color 0.18s ease;
+        }
+        main .list-group-item:hover {
+            padding-left: 1.25rem !important;
+        }
+        .sidebar-nav-link:hover {
+            padding-left: 1.05rem;
+        }
+        .sidebar-sub-link:hover {
+            padding-left: 2.35rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            main, main .card {
+                animation: none !important;
+                transition: none !important;
+            }
+            main .card:hover, main .list-group-item:hover {
+                transform: none !important;
+                padding-left: initial !important;
+            }
         }
         @media print {
             body {
@@ -1285,6 +1358,45 @@
                 });
             });
         });
+
+        // Smooth page transition when navigating to next page / internal links
+        (function() {
+            const mainEl = document.querySelector('main');
+            if (!mainEl) return;
+
+            window.addEventListener('pageshow', function() {
+                mainEl.classList.remove('page-leaving');
+            });
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            document.addEventListener('click', function(e) {
+                if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                const link = e.target.closest('a[href]');
+                if (!link) return;
+                if (link.hasAttribute('download') || link.getAttribute('target') === '_blank') return;
+                if (link.hasAttribute('data-bs-toggle')) return;
+
+                const href = link.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('tel:') || href.startsWith('mailto:')) return;
+
+                try {
+                    const url = new URL(link.href, window.location.origin);
+                    if (url.origin !== window.location.origin) return;
+                } catch (_) {
+                    return;
+                }
+
+                // If native CSS View Transitions are supported, let the browser handle it natively
+                if ('onpagereveal' in window) return;
+
+                e.preventDefault();
+                mainEl.classList.add('page-leaving');
+                setTimeout(function() {
+                    window.location.href = link.href;
+                }, 130);
+            });
+        })();
     </script>
 
     @auth

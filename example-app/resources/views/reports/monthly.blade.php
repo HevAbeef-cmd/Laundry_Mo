@@ -26,7 +26,7 @@
                 <label class="form-label mb-0 fw-semibold">Select Month & Year:</label>
             </div>
             <div class="col-auto">
-                <select name="month" class="form-select">
+                <select name="month" class="form-select pe-5" style="min-width: 145px;">
                     @for($m = 1; $m <= 12; $m++)
                         <option value="{{ $m }}" {{ $m == $month ? 'selected' : '' }}>
                             {{ date('F', mktime(0, 0, 0, $m, 10)) }}
@@ -35,7 +35,7 @@
                 </select>
             </div>
             <div class="col-auto">
-                <select name="year" class="form-select">
+                <select name="year" class="form-select pe-5" style="min-width: 105px;">
                     @for($y = date('Y') - 2; $y <= date('Y') + 1; $y++)
                         <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>{{ $y }}</option>
                     @endfor

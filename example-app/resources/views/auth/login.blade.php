@@ -10,84 +10,59 @@
         z-index: 1;
     }
 
-    .login-card {
+    .login-form-card {
         border: 1px solid var(--border-subtle);
         border-radius: 1.15rem;
-        overflow: hidden;
         background-color: var(--bg-surface);
-        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.16), 0 4px 16px -4px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.14), 0 4px 16px -4px rgba(0, 0, 0, 0.06);
         backdrop-filter: blur(8px);
     }
 
-    .login-brand-panel {
-        background-color: var(--brand-primary);
-        color: var(--brand-primary-text);
+    .login-art-stage {
         position: relative;
-        overflow: hidden;
-    }
-
-    .login-brand-panel h1,
-    .login-brand-panel .h2 {
-        color: var(--brand-primary-text) !important;
-    }
-
-    .login-washer-photo {
-        position: absolute;
-        right: -28px;
-        bottom: -22px;
-        width: 230px;
-        height: auto;
-        opacity: 0.42;
-        pointer-events: none;
-        user-select: none;
-        filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.15));
-        transition: transform 0.4s ease, opacity 0.3s ease;
-    }
-
-    .login-card:hover .login-washer-photo {
-        opacity: 0.55;
-        transform: scale(1.03);
-    }
-
-    @media (max-width: 767.98px) {
-        .login-shell {
-            min-height: auto;
-        }
-        .login-washer-photo {
-            width: 115px;
-            right: -12px;
-            bottom: -14px;
-            opacity: 0.3;
-        }
-    }
-
-    .login-brand-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 0.85rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(128, 128, 128, 0.35);
-        background: rgba(128, 128, 128, 0.14);
-    }
-
-    .login-feature-item {
         display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-
-    .login-feature-icon {
-        width: 32px;
-        height: 32px;
-        flex-shrink: 0;
-        border-radius: 0.55rem;
-        display: inline-flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: rgba(128, 128, 128, 0.18);
-        border: 1px solid rgba(128, 128, 128, 0.28);
+        perspective: 1100px;
+    }
+
+    .dotted-washer-wrap {
+        position: relative;
+        width: 100%;
+        height: 620px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        touch-action: none;
+        transform-style: preserve-3d;
+        transition: transform 0.15s ease-out;
+    }
+
+    .dotted-washer-wrap:active {
+        cursor: grabbing;
+    }
+
+    #dottedWasherCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    .washer-floor-shadow {
+        width: 56%;
+        height: 24px;
+        margin-top: -18px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, transparent 72%);
+        filter: blur(6px);
+        pointer-events: none;
+    }
+
+    [data-bs-theme="dark"] .washer-floor-shadow,
+    [data-theme="dark"] .washer-floor-shadow {
+        background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.14) 0%, transparent 72%);
     }
 
     .login-form-panel .input-group-text {
@@ -106,71 +81,46 @@
         border-color: var(--text-main);
         box-shadow: 0 0 0 0.2rem rgba(128, 128, 128, 0.18);
     }
+
+    @media (max-width: 767.98px) {
+        .login-shell {
+            min-height: auto;
+        }
+        .dotted-washer-wrap {
+            height: 280px;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
 @include('partials.washer-rain')
 
-<div class="row justify-content-center align-items-center login-shell py-4">
-    <div class="col-12 col-md-10 col-lg-9 col-xl-8">
-        <article class="card login-card">
-            <div class="row g-0">
-                <!-- Left Brand Showcase Panel -->
-                <div class="col-md-5 login-brand-panel p-4 p-lg-5 d-flex flex-column justify-content-between">
-                    <img src="{{ asset('images/washing-machine.png') }}" alt="" class="login-washer-photo" aria-hidden="true">
-                    <div class="position-relative" style="z-index: 1;">
-                        <div class="d-flex align-items-center gap-3 mb-4">
-                            <div class="login-brand-icon">
-                                <i class="bi bi-droplet-half fs-4"></i>
-                            </div>
-                            <span class="small text-uppercase fw-semibold opacity-75" style="letter-spacing: 0.08em;">Operations Portal</span>
-                        </div>
-
-                        <h1 class="h2 mb-2" style="font-weight: 900; letter-spacing: -0.03em;">
-                            {{ \App\Models\Setting::get('shop_name', 'Laundry man') }}
-                        </h1>
-                        <p class="small opacity-75 mb-4" style="line-height: 1.55;">
-                            Streamlined laundry intake, automated weight-based pricing, QR claim stubs, and real-time SMS updates.
-                        </p>
-
-                        <div class="d-none d-md-flex flex-column gap-3 mt-4">
-                            <div class="login-feature-item">
-                                <span class="login-feature-icon"><i class="bi bi-calculator"></i></span>
-                                <div>
-                                    <div class="fw-semibold small">Automatic Price Engine</div>
-                                    <div class="small opacity-75" style="font-size: 0.78rem;">Weight, excess kg, surcharges &amp; discounts computed instantly.</div>
-                                </div>
-                            </div>
-                            <div class="login-feature-item">
-                                <span class="login-feature-icon"><i class="bi bi-qr-code-scan"></i></span>
-                                <div>
-                                    <div class="fw-semibold small">QR Claim Stub &amp; Tracker</div>
-                                    <div class="small opacity-75" style="font-size: 0.78rem;">Customers scan receipts to check live wash status anytime.</div>
-                                </div>
-                            </div>
-                            <div class="login-feature-item">
-                                <span class="login-feature-icon"><i class="bi bi-chat-dots"></i></span>
-                                <div>
-                                    <div class="fw-semibold small">Automated SMS Alerts</div>
-                                    <div class="small opacity-75" style="font-size: 0.78rem;">Instant notifications when orders are received or ready.</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-none d-md-block position-relative" style="z-index: 1;">
-                        <div class="small opacity-75" style="font-size: 0.78rem;">
-                            <i class="bi bi-shield-lock me-1"></i> Authorized Shop Owner &amp; Staff Access Only
-                        </div>
-                    </div>
+<div class="row justify-content-center align-items-center login-shell py-3 py-lg-4">
+    <div class="col-12 col-xl-11">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <!-- Left Side: Giant 3D Interactive Dotted Washing Machine -->
+            <div class="col-md-7 login-art-stage order-1">
+                <div class="dotted-washer-wrap" id="dottedWasherWrap">
+                    <canvas id="dottedWasherCanvas" aria-label="Interactive 3D dotted washing machine graphic"></canvas>
                 </div>
+                <div class="washer-floor-shadow"></div>
+                <p class="text-muted small mt-2 mb-0 opacity-75">
+                    <i class="bi bi-cursor me-1"></i> Hover or drag across the washing machine to interact
+                </p>
+            </div>
 
-                <!-- Right Sign-In Form Panel -->
-                <div class="col-md-7 login-form-panel p-4 p-lg-5 bg-surface">
+            <!-- Right Side: Sign-In Form Box -->
+            <div class="col-md-5 order-2">
+                <article class="card login-form-card login-form-panel p-4 p-lg-5">
                     <div class="d-flex justify-content-between align-items-start mb-4">
                         <div>
-                            <h2 class="h4 fw-bold mb-1">Welcome back</h2>
+                            <span class="badge bg-surface-elevated text-body border px-2 py-1 mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+                                <i class="bi bi-droplet-half me-1"></i> OPERATIONS PORTAL
+                            </span>
+                            <h1 class="h3 mb-1" style="font-weight: 900; letter-spacing: -0.03em;">
+                                {{ \App\Models\Setting::get('shop_name', 'Laundry man') }}
+                            </h1>
                             <p class="text-muted small mb-0">Sign in to manage orders, customers, and daily sales.</p>
                         </div>
                         <button type="button"
@@ -253,17 +203,17 @@
                             </a>
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
-        </article>
+        </div>
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-    // Password unmasking toggle (forms/autofill-sign-in-form.md)
     document.addEventListener('DOMContentLoaded', function() {
+        // Password unmasking toggle
         const toggleBtn = document.getElementById('togglePasswordBtn');
         const passInput = document.getElementById('password');
         const toggleIcon = document.getElementById('togglePasswordIcon');
@@ -279,6 +229,7 @@
             });
         }
 
+        // Theme toggle
         const themeBtn = document.getElementById('loginThemeToggle');
         if (themeBtn && typeof setAppTheme === 'function') {
             themeBtn.addEventListener('click', function() {
@@ -286,6 +237,318 @@
                 setAppTheme(current === 'dark' ? 'light' : 'dark');
             });
         }
+
+        // True 3D Point-Cloud Washing Machine (no raster jagged edges)
+        const canvas = document.getElementById('dottedWasherCanvas');
+        const wrap = document.getElementById('dottedWasherWrap');
+        if (!canvas || !wrap) return;
+
+        const ctx = canvas.getContext('2d');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let dots = [];
+        let width = 0;
+        let height = 0;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pointer = { x: -9999, y: -9999, nx: 0, ny: 0, active: false, lookActive: false, dragging: false };
+
+        function addPoint(ox, oy, oz, r, a, accent = false, swirlCenterY = null) {
+            dots.push({
+                ox, oy, oz,
+                x: width / 2 + ox,
+                y: height / 2 + oy,
+                vx: 0, vy: 0,
+                r, a, accent,
+                swirl: swirlCenterY !== null,
+                cy: swirlCenterY || 0,
+                angle: swirlCenterY !== null ? Math.atan2(oy - swirlCenterY, ox) : 0,
+                dist: swirlCenterY !== null ? Math.hypot(ox, oy - swirlCenterY) : 0
+            });
+        }
+
+        function build3DWasher() {
+            const rect = wrap.getBoundingClientRect();
+            width = Math.max(260, Math.floor(rect.width));
+            height = Math.max(260, Math.floor(rect.height));
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            dots = [];
+            const s = Math.min(width, height) * 0.255; // generous margin so top/bottom never clip
+            const W = s * 0.88;
+            const H = s * 1.18;
+            const D = s * 0.78;
+
+            // 1. Rounded 3D Cabinet Edges (smoothly beveled corners, dense points)
+            const R = s * 0.14; // corner radius
+            const edgeSteps = 38;
+            const arcSteps = 8;
+
+            function addLine(x1, y1, z1, x2, y2, z2, steps = edgeSteps) {
+                for (let k = 0; k <= steps; k++) {
+                    const t = k / steps;
+                    addPoint(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, z1 + (z2 - z1) * t, 1.75, 0.9);
+                }
+            }
+
+            // Rounded perimeter loops for front (Z=+D) and back (Z=-D)
+            [D, -D].forEach(z => {
+                // Straight segments inset by corner radius R
+                addLine(-W + R, -H, z,  W - R, -H, z); // top
+                addLine(-W + R,  H, z,  W - R,  H, z); // bottom
+                addLine(-W, -H + R, z, -W,  H - R, z); // left
+                addLine( W, -H + R, z,  W,  H - R, z); // right
+
+                // 4 rounded corner arcs
+                const cornerCenters = [
+                    [ W - R, -H + R, -Math.PI / 2, 0],
+                    [ W - R,  H - R,  0, Math.PI / 2],
+                    [-W + R,  H - R,  Math.PI / 2, Math.PI],
+                    [-W + R, -H + R,  Math.PI, Math.PI * 1.5],
+                ];
+                cornerCenters.forEach(([ccx, ccy, a0, a1]) => {
+                    for (let k = 1; k < arcSteps; k++) {
+                        const ang = a0 + (a1 - a0) * (k / arcSteps);
+                        addPoint(ccx + Math.cos(ang) * R, ccy + Math.sin(ang) * R, z, 1.65, 0.85);
+                    }
+                });
+            });
+
+            // 4 Depth edges inset slightly from corners for smooth bevel look
+            const dInset = R * 0.45;
+            [
+                [-W + dInset, -H + dInset],
+                [ W - dInset, -H + dInset],
+                [ W - dInset,  H - dInset],
+                [-W + dInset,  H - dInset],
+            ].forEach(([cxp, cyp]) => {
+                addLine(cxp, cyp, -D + dInset, cxp, cyp, D - dInset, 30);
+            });
+
+            // 2. Dense Cabinet Face Dot Grids (all 6 faces)
+            const gridStep = 8;
+            for (let x = -W + gridStep; x <= W - gridStep; x += gridStep) {
+                for (let z = -D + gridStep; z <= D - gridStep; z += gridStep) {
+                    addPoint(x, -H, z, 1.15, 0.34); // top face
+                    addPoint(x,  H, z, 1.0,  0.22); // bottom face
+                }
+            }
+            for (let y = -H + gridStep; y <= H - gridStep; y += gridStep) {
+                for (let z = -D + gridStep; z <= D - gridStep; z += gridStep) {
+                    addPoint( W, y, z, 1.15, 0.32); // right side face
+                    addPoint(-W, y, z, 1.15, 0.32); // left side face
+                }
+            }
+            // Front & back face dense grid outside the drum circle
+            const drumY = H * 0.16;
+            const drumR = W * 0.64;
+            for (let x = -W + gridStep; x <= W - gridStep; x += gridStep) {
+                for (let y = -H + gridStep; y <= H - gridStep; y += gridStep) {
+                    addPoint(x, y, -D, 1.0, 0.20); // back face
+                    if (Math.hypot(x, y - drumY) > drumR * 1.04) {
+                        addPoint(x, y, D, 1.15, 0.34); // front face
+                    }
+                }
+            }
+
+            // 3. Control Panel Divider + Detergent Drawer + Glowing Dial
+            const panelY = -H * 0.54;
+            for (let x = -W; x <= W; x += 8) {
+                addPoint(x, panelY, D + 2, 1.5, 0.7);
+            }
+            // Detergent drawer rectangle
+            const dw = W * 0.42, dh = H * 0.12, dx0 = -W * 0.56, dy0 = -H * 0.76;
+            for (let x = dx0 - dw/2; x <= dx0 + dw/2; x += 8) {
+                addPoint(x, dy0 - dh/2, D + 4, 1.35, 0.65);
+                addPoint(x, dy0 + dh/2, D + 4, 1.35, 0.65);
+            }
+            // Glowing 3D Dial in center-top
+            const dialY = -H * 0.76;
+            for (let rRing = 10; rRing <= 20; rRing += 5) {
+                const count = Math.floor(rRing * 1.4);
+                for (let i = 0; i < count; i++) {
+                    const ang = (i / count) * Math.PI * 2;
+                    addPoint(Math.cos(ang) * rRing, dialY + Math.sin(ang) * rRing, D + 8, 1.75, 0.95, true);
+                }
+            }
+            // Status LED dots on right of control panel
+            for (let i = 0; i < 4; i++) {
+                addPoint(W * 0.38 + i * 11, dialY - 5, D + 5, 1.6, 0.9, i === 0);
+                addPoint(W * 0.38 + i * 11, dialY + 6, D + 5, 1.4, 0.6);
+            }
+
+            // 4. 3D Protruding Chrome Drum Bezel (dense concentric 3D rings)
+            const bezelRings = [
+                { r: drumR,        z: D + 14, size: 2.1, alpha: 0.95, accent: false },
+                { r: drumR * 0.94, z: D + 18, size: 1.9, alpha: 0.90, accent: false },
+                { r: drumR * 0.87, z: D + 14, size: 1.7, alpha: 0.80, accent: false },
+                { r: drumR * 0.78, z: D + 6,  size: 1.5, alpha: 0.65, accent: false },
+                { r: drumR * 0.66, z: D - 10, size: 1.35, alpha: 0.50, accent: false },
+                { r: drumR * 0.50, z: D - 24, size: 1.2, alpha: 0.38, accent: false },
+            ];
+            bezelRings.forEach(ring => {
+                const count = Math.floor(ring.r * 1.35);
+                for (let i = 0; i < count; i++) {
+                    const ang = (i / count) * Math.PI * 2;
+                    addPoint(
+                        Math.cos(ang) * ring.r,
+                        drumY + Math.sin(ang) * ring.r,
+                        ring.z,
+                        ring.size,
+                        ring.alpha,
+                        ring.accent
+                    );
+                }
+            });
+
+            // 5. Animated Water/Bubble Swirl Inside Drum
+            for (let i = 0; i < 84; i++) {
+                const t = i / 84;
+                const ang = t * Math.PI * 4;
+                const rad = drumR * (0.15 + t * 0.52);
+                addPoint(
+                    Math.cos(ang) * rad,
+                    drumY + Math.sin(ang) * rad,
+                    D - 14 + t * 10,
+                    1.6,
+                    0.75,
+                    i % 3 === 0,
+                    drumY
+                );
+            }
+        }
+
+        let baseAngleY = 0; // straight-on at rest
+        let baseAngleX = 0;
+        let tiltX = 0;
+        let tiltY = 0;
+        let spinPhase = 0;
+
+        function render() {
+            ctx.clearRect(0, 0, width, height);
+            const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark' || document.documentElement.getAttribute('data-theme') === 'dark';
+            const baseDotColor = isDark ? '#f4f4f5' : '#09090b';
+            const accentColor = isDark ? '#38bdf8' : '#0284c7';
+
+            if (!reducedMotion) {
+                spinPhase += 0.015;
+            }
+
+            const targetTiltY = (!reducedMotion && pointer.lookActive)
+                ? -pointer.nx * 0.45
+                : 0;
+            const targetTiltX = (!reducedMotion && pointer.lookActive)
+                ? pointer.ny * 0.28
+                : 0;
+
+            tiltX += (targetTiltX - tiltX) * 0.09;
+            tiltY += (targetTiltY - tiltY) * 0.09;
+
+            const cosY = Math.cos(tiltY);
+            const sinY = Math.sin(tiltY);
+            const cosX = Math.cos(tiltX);
+            const sinX = Math.sin(tiltX);
+            const fov = 1150;
+            const cx = width / 2;
+            const cy = height * 0.53;
+
+            const interactRadius = pointer.dragging ? 120 : 85;
+            const forceStrength = pointer.dragging ? 16 : 9;
+
+            for (let i = 0; i < dots.length; i++) {
+                const d = dots[i];
+                let lx = d.ox;
+                let ly = d.oy;
+
+                if (d.swirl && !reducedMotion) {
+                    const ang = d.angle + spinPhase;
+                    lx = Math.cos(ang) * d.dist;
+                    ly = d.cy + Math.sin(ang) * d.dist;
+                }
+
+                const x1 = lx * cosY - d.oz * sinY;
+                const z1 = d.oz * cosY + lx * sinY;
+                const y2 = ly * cosX - z1 * sinX;
+                const z2 = z1 * cosX + ly * sinX;
+
+                const perspective = fov / (fov - z2);
+                const targetX = cx + x1 * perspective;
+                const targetY = cy + y2 * perspective;
+
+                if (!reducedMotion && pointer.active) {
+                    const dx = d.x - pointer.x;
+                    const dy = d.y - pointer.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < interactRadius && dist > 0.01) {
+                        const force = (1 - dist / interactRadius) * forceStrength;
+                        d.vx += (dx / dist) * force;
+                        d.vy += (dy / dist) * force;
+                    }
+                }
+
+                d.vx += (targetX - d.x) * 0.14;
+                d.vy += (targetY - d.y) * 0.14;
+                d.vx *= 0.78;
+                d.vy *= 0.78;
+                d.x += d.vx;
+                d.y += d.vy;
+
+                const speed = Math.abs(d.vx) + Math.abs(d.vy);
+                const drawR = Math.min(3.8, (d.r * perspective) + speed * 0.06);
+
+                ctx.fillStyle = (d.accent || speed > 2.2) ? accentColor : baseDotColor;
+                ctx.globalAlpha = Math.min(1, d.a * (0.7 + perspective * 0.3) + speed * 0.05);
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, drawR, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(render);
+        }
+
+        function updateLook(e) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            pointer.nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(1, rect.width * 0.8)));
+            pointer.ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(1, rect.height * 0.8)));
+            pointer.lookActive = true;
+        }
+
+        function updatePointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            pointer.active = true;
+            updateLook(e);
+        }
+
+        window.addEventListener('pointermove', updateLook);
+        wrap.addEventListener('pointerdown', function(e) {
+            pointer.dragging = true;
+            updatePointer(e);
+        });
+        wrap.addEventListener('pointermove', updatePointer);
+        window.addEventListener('pointerup', function() {
+            pointer.dragging = false;
+        });
+        wrap.addEventListener('pointerleave', function() {
+            pointer.active = false;
+            pointer.dragging = false;
+        });
+        document.addEventListener('pointerleave', function() {
+            pointer.lookActive = false;
+        });
+
+        window.addEventListener('resize', build3DWasher);
+
+        build3DWasher();
+        render();
     });
 </script>
 @endpush
