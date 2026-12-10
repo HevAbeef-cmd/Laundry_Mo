@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\SmsLog;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -54,7 +55,7 @@ class SmsService
      */
     public function dispatch(?int $orderId, ?int $customerId, string $phone, string $templateKey, string $message): SmsLog
     {
-        $provider = Setting::get('sms_provider', config('services.sms.provider', 'simulator'));
+        $provider = Setting::get('sms_provider') ?: config('services.sms.provider', 'simulator');
         $rateKey = 'sms-phone:' . preg_replace('/[^0-9]/', '', $phone);
 
         if (RateLimiter::tooManyAttempts($rateKey, 2)) {
@@ -112,7 +113,7 @@ class SmsService
      */
     public function resend(SmsLog $log): bool
     {
-        $provider = Setting::get('sms_provider', config('services.sms.provider', 'simulator'));
+        $provider = Setting::get('sms_provider') ?: config('services.sms.provider', 'simulator');
         $rateKey = 'sms-phone:' . preg_replace('/[^0-9]/', '', $log->phone);
 
         if (RateLimiter::tooManyAttempts($rateKey, 2)) {
@@ -168,8 +169,8 @@ class SmsService
 
     protected function sendViaSemaphore(SmsLog $log, string $phone, string $message): void
     {
-        $apiKey = Setting::get('sms_api_key', config('services.semaphore.key'));
-        $senderName = Setting::get('sms_sender_name', config('services.semaphore.sender_name'));
+        $apiKey = Setting::get('sms_api_key') ?: config('services.semaphore.key');
+        $senderName = Setting::get('sms_sender_name') ?: config('services.semaphore.sender_name');
 
         if (!$apiKey) {
             throw new \Exception('Semaphore API Key is not configured. Please enter your Semaphore API key in Settings > SMS Gateway Configuration.');
@@ -198,7 +199,10 @@ class SmsService
             $params['sendername'] = trim($senderName);
         }
 
-        $response = Http::timeout(10)->post('https://api.semaphore.co/api/v4/messages', $params);
+        $response = Http::timeout(10)
+            ->withOptions(['force_ip_resolve' => 'v4'])
+            ->retry(2, 500, fn ($e) => $e instanceof ConnectionException, throw: false)
+            ->post('https://api.semaphore.co/api/v4/messages', $params);
 
         if ($response->successful()) {
             $data = $response->json();
@@ -219,8 +223,8 @@ class SmsService
 
     protected function sendViaTextBee(SmsLog $log, string $phone, string $message): void
     {
-        $apiKey = Setting::get('sms_api_key', config('services.textbee.key'));
-        $deviceId = Setting::get('sms_device_id', config('services.textbee.device_id'));
+        $apiKey = Setting::get('sms_api_key') ?: config('services.textbee.key');
+        $deviceId = Setting::get('sms_device_id') ?: config('services.textbee.device_id');
 
         if (!$apiKey || !$deviceId) {
             throw new \Exception('TextBee API Key or Device ID is not configured in Settings.');
@@ -235,12 +239,15 @@ class SmsService
             $formattedPhone = '+' . $cleanPhone;
         }
 
-        $response = Http::timeout(10)->withHeaders([
-            'x-api-key' => trim($apiKey),
-        ])->post('https://api.textbee.dev/api/v1/gateway/devices/' . trim($deviceId) . '/send-sms', [
-            'recipients' => [$formattedPhone],
-            'message' => $message,
-        ]);
+        $response = Http::timeout(10)
+            ->withOptions(['force_ip_resolve' => 'v4'])
+            ->retry(2, 500, fn ($e) => $e instanceof ConnectionException, throw: false)
+            ->withHeaders([
+                'x-api-key' => trim($apiKey),
+            ])->post('https://api.textbee.dev/api/v1/gateway/devices/' . trim($deviceId) . '/send-sms', [
+                'recipients' => [$formattedPhone],
+                'message' => $message,
+            ]);
 
         if ($response->successful()) {
             $data = $response->json();

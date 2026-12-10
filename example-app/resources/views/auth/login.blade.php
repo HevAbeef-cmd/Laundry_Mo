@@ -441,7 +441,7 @@
                 ? -pointer.nx * 0.45
                 : 0;
             const targetTiltX = (!reducedMotion && pointer.lookActive)
-                ? pointer.ny * 0.28
+                ? -pointer.ny * 0.28
                 : 0;
 
             tiltX += (targetTiltX - tiltX) * 0.09;
