@@ -1,4 +1,4 @@
-# Laundry Man (`Laundry_Mo`)
+# Laundry shop Management System
 
 A web-based **Laundry Shop Management & Order Tracking System** built to streamline daily laundry shop operations—from customer registration and dynamic order intake to payment tracking, printable QR claim stubs, automated SMS notifications, and sales reporting.
 
