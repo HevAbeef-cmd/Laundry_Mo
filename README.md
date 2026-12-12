@@ -6,8 +6,8 @@ A web-based **Laundry Shop Management & Order Tracking System** built to streaml
 
 ## What Is This Project?
 
-**Laundry Man** replaces manual logbooks and paper tracking with an integrated digital portal for **Shop Owners**, **Cashiers/Staff**, and **Customers**:
-
+**Laundry** replaces manual logbooks and paper tracking with an integrated digital portal for **Shop Owners**, **Cashiers/Staff**, and **Customers**:
+    https://laundry-shop-ni-em.vercel.app/
 - **Order Intake & Dynamic Pricing:** Supports multiple pricing models (`base_plus_excess`, `per_kg_with_min`, `per_piece`, `fixed_per_load`, and `fixed_addon`), express rush surcharges, discounts with required reason tracking, and instant total/balance computation.
 - **Workflow & Status Tracking:** Tracks every order through its full lifecycle (`Received` → `In Progress` → `Ready for Pickup` → `Claimed` / `Cancelled`) with a complete timestamped audit trail.
 - **QR Code Claim Stubs & Public Tracker:** Generates printable receipts embedded with an SVG QR code. Customers can scan the QR code or enter their order number and the last 4 digits of their phone number on the public tracker (`/track`) to check real-time laundry progress without logging in.
